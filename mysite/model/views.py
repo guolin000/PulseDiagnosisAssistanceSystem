@@ -29,7 +29,7 @@ def model_train_result(request):
 # 连接数据库的函数
 def myconn():
     # 连接本地数据库
-    db = pymysql.connect(host='localhost', user='root', password='123456', database='mybishe', port=3306)
+    db = pymysql.connect(host='localhost', user='root', password='123456', database='sysdb', port=3306)
     return db
 
 

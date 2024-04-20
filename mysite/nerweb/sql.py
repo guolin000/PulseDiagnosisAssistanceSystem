@@ -1,7 +1,7 @@
 import pymysql
 def create_table():
     #连接本地数据库
-    db = pymysql.connect(host='localhost', user='root', password='111111', database='mybishe', port=3306)
+    db = pymysql.connect(host='localhost', user='root', password='123456', database='sysdb', port=3306)
     #创建游标
     cursor = db.cursor()
     #如果存在student表，则删除
@@ -30,7 +30,7 @@ def create_table():
         db.close()
 def insertData():
     #连接本地数据库
-    db = pymysql.connect(host='localhost', user='root', password='111111', database='mybishe', port=3306)
+    db = pymysql.connect(host='localhost', user='root', password='123456', database='sysdb', port=3306)
     #创建游标
     cursor = db.cursor()
     sql_insert = """

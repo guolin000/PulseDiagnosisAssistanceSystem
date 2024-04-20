@@ -82,7 +82,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mybishe',  # 连接的库名，这个要事先存在
+        'NAME': 'sysdb',  # 连接的库名，这个要事先存在
         'HOST': "127.0.0.1",
         'PORT': 3306,
         'USER': "root",
