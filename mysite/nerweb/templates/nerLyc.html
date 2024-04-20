@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<!--中医证型诊断界面-->
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        /* 设置整个页面的背景颜色和内边距 */
+        body {
+            background-color: #f1f1f1;
+            padding: 15px;
+        }
+
+        /* 设置表单的背景颜色 */
+        .el-form {
+            background-color: #fff;
+        }
+
+        /* 设置下拉选择框和输入框的宽度 */
+        .el-select, .el-input {
+            width: 500px;
+        }
+
+        .section_title {
+            margin: 20px 0;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 10px;
+        }
+
+        .result_title {
+            border: 1px solid #DCDFE6;
+            padding: 10px;
+            text-align: center;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        /* 设置文本框的高度和字体大小 */
+        textarea {
+            height: 200px;
+            font-size: 16px !important;
+        }
+
+        /* 设置命名实体识别结果的样式 */
+        .ner_result {
+            border: 1px solid #DCDFE6;
+        }
+
+        /* 设置命名实体类型标题的样式 */
+        .type_title {
+            padding: 10px;
+            border-bottom: 1px solid #DCDFE6;
+        }
+
+        /* 设置命名实体识别结果的样式 */
+        .result {
+            padding: 10px;
+        }
+
+        /* 设置左边的盒子的样式 */
+        .left_box {
+        }
+
+        /* 设置右边的盒子的样式 */
+        .right_box {
+            border-left: 1px solid #DCDFE6;
+        }
+
+        /* 设置命名实体识别结果标题的样式 */
+        .result_title {
+            border: 1px solid #DCDFE6;
+            padding: 10px;
+            text-align: center;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        /* 设置下拉选择框和输入框的宽度 */
+        .el-select, .el-input {
+            width: 100%;
+        }
+
+        /* 设置命名实体类型“症状”样式 */
+        .type_zheng {
+            background-color: orange;
+            color: #fff
+        }
+
+        /* 设置命名实体类型“病史”样式 */
+        .type_shou {
+            background-color: #666;
+            color: #fff
+        }
+
+        /* 设置命名实体类型“药物”样式 */
+        .type_yao {
+            background-color: blue;
+            color: #fff
+        }
+
+        /* 设置命名实体类型“剂型”样式 */
+        .type_jie {
+            background-color: red;
+            color: #fff
+        }
+
+        /* 设置命名实体类型“毒物”样式 */
+        .type_du {
+            background-color: green;
+            color: #fff
+        }
+
+        /* 设置命名实体识别结果标题的样式 */
+        .ResultTitle {
+            text-align: center;
+            font-weight: 600;
+            font-size: 20px;
+            height: 40px;
+        }
+
+        /* 设置表格单元格的内边距 */
+        .el-table .el-table__cell {
+            padding: 0px;
+        }
+
+        /*表格虚线*/
+        #form_box {
+            border: 2px dashed rgba(74, 74, 79, 0.2);
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        /*俩<div>之间的距离*/
+        .div1 {
+            margin-bottom: 20px;
+        }
+
+        /*居中显示*/
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 保存按钮的样式 */
+        .saveButton {
+            background-color: green;
+            color: white;
+        }
+
+        /* 取消按钮的样式 */
+        .cancelButton {
+            background-color: red;
+            color: white;
+        }
+
+        .message-box {
+            font-size: 16px;
+            padding: 24px;
+        }
+
+
+        /*.loading-parent {*/
+        /*    position: relative;*/
+        /*}*/
+
+        /*.el-loading-spinner {*/
+        /*    position: absolute;*/
+        /*    left: 50%;*/
+        /*    top: 50%;*/
+        /*    transform: translate(-50%, -50%);*/
+        /*}*/
+
+        /*.el-loading-spinner {*/
+        /*    width: 10%;*/
+        /*    height: 10%;*/
+        /*}*/
+
+    </style>
+</head>
+<body>
+<el-card id="app">
+    <div class="div1">
+        <div class="ResultTitle">中医脉诊预测</div>
+        <el-divider></el-divider>
+        <div class="container">
+            <el-form ref="form" :model="formData" label-width="100px">
+                <el-row :gutter="0">
+                    <el-col :span="12" style="width: 300px;">
+                        <el-form-item label="选择病例" prop="model">
+                            <el-autocomplete
+                                    placeholder="请输入病例ID"
+                                    v-model="formData.case_id"
+                                    @input="handleInput"
+                                    @select="onSelect"
+                                    :fetch-suggestions="querySearch"
+                                    :trigger-on-focus="false"
+                                    :regexp="/^[0-9]+$/"
+                                    clearable
+                            ></el-autocomplete>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12" style="width: 300px;">
+                        <el-form-item label="选择模型" prop="model" style="width: 100%; max-width: 280px;">
+                            <el-select placeholder="请选择预测模型" v-model="formData.model_id">
+                                <el-option label="DS" value="DS"></el-option>
+                                <el-option label="DS-pseudo" value="DS_pseudo"></el-option>
+                                <el-option label="TMSCH" value="TMSCH"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12" style="width: 120px;">
+                        <el-form-item style="width: 100%; max-width: 20px;">
+                            <el-button type="primary"
+                                       @click="get_mass_function_result"
+                                       :disabled="computedData.isDisabled"
+                                       v-tooltip="{ content: computedData.message }"
+                                       v-loading="modelLoading"
+                            >开始预测
+                            </el-button>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12" style="width: 120px;">
+                        <el-form-item style="width: 100%; max-width: 20px;">
+                            <el-button type="success"
+                                       @click="view_case_data"
+                                       :disabled="computedData.isDisabled"
+                                       v-tooltip="{ content: computedData.message }"
+                            >查看病例
+                            </el-button>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+            </el-form>
+        </div>
+    </div>
+
+    <div id="form_box" v-if="showChart">
+        <div class="ResultTitle">病例ID[<span v-text='formData.predict_id'></span>]证型预测结果<span
+                v-text='formData.model_id'></span></div>
+        <el-divider></el-divider>
+        <div>
+            <el-form ref="form" :model="form" label-width="100px">
+
+                <el-form-item>
+                    <div style="display: flex; width: 100%; height: 600px;" class="container">
+                        <div id="mainA" style="width: 100%; height: 100%;"></div>
+                    </div>
+                </el-form-item>
+
+                <el-divider></el-divider>
+                <el-row :gutter="0" type="flex" justify="center" align="middle">
+                    <el-col :span="12" style="width: 300px;">
+                        <el-form-item label="证型预测结果" prop="model" style="width: 100%; max-width: 280px;">
+                            <el-select placeholder="显示证型" v-model="syndromeDiagnosisResults">
+                                <el-option label="阴阳两虚证" value="1"></el-option>
+                                <el-option label="阴虚阳亢证" value="2"></el-option>
+                                <el-option label="痰湿壅盛证" value="3"></el-option>
+                                <el-option label="肝火亢盛证" value="4"></el-option>
+                                <el-option label="四种均不是" value="5"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12" style="width: 300px;">
+                        <el-form-item>
+                            <el-button type="primary" @click="save_prediction_syndrome" :disabled="disableTag">保 存
+                            </el-button>
+                            <el-button @click="showChart = false">取 消</el-button>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+            </el-form>
+        </div>
+    </div>
+    <div>
+        <!-- 查看病例弹框开始 -->
+        <el-dialog
+                :visible.sync="dialogEditVisible"
+                :beforeOpen="setDialogTop"
+                width="80%"
+                class="detail_box">
+            <!--修改高血压病例数据-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content result_title">ID<span v-text='formData.case_id'></span>的高血压临床诊疗详情</div>
+                </el-col>
+            </el-row>
+
+            <!--基本信息-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title">基本信息</div>
+                </el-col>
+            </el-row>
+            <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <!--margin-right: 30px; 是 CSS 样式中的一个属性，它会给元素的右侧添加 30 个像素的外边距（margin）-->
+                    <el-form-item label="姓名" style="margin-right: 20px;">
+                        <el-input v-model="editFormData.name"></el-input>
+                    </el-form-item>
+                    <el-form-item label="年龄" style="margin-right: 20px;">
+                        <el-input v-model.number="editFormData.age" type="number"></el-input>
+                    </el-form-item>
+                    <el-form-item label="性别" prop="gender"
+                                  style="display: flex; align-items: center; margin-right: 20px;">
+                        <el-radio-group v-model="editFormData.gender" style="display: flex; flex: 1;" size="mini">
+                            <el-radio-button label="1">男</el-radio-button>
+                            <el-radio-button label="0">女</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+            </div>
+
+            <!--舌象-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title">舌象</div>
+                </el-col>
+            </el-row>
+            <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
+                <!--<el-form :rules="rules" ref="form" :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌体颜色" prop="t1" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t1" style="display: flex;" size="mini">
+                            <el-radio-button label="1">淡白舌</el-radio-button>
+                            <el-radio-button label="2">淡红舌</el-radio-button>
+                            <el-radio-button label="3">红舌</el-radio-button>
+                            <el-radio-button label="4">绛舌</el-radio-button>
+                            <el-radio-button label="5">青紫舌</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌尖颜色" prop="t2" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t2" style="display: flex;" size="mini">
+                            <el-radio-button label="1">正常</el-radio-button>
+                            <el-radio-button label="2">舌尖红</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌形1" prop="t3" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t3" style="display: flex;" size="mini">
+                            <el-radio-button label="1">正常</el-radio-button>
+                            <el-radio-button label="2">胖舌</el-radio-button>
+                            <el-radio-button label="3">瘦舌</el-radio-button>
+                            <el-radio-button label="4">裂纹舌</el-radio-button>
+                            <el-radio-button label="5">点刺舌</el-radio-button>
+                            <el-radio-button label="6">齿痕舌</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌形2" prop="t4" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t4" style="display: flex;" size="mini">
+                            <el-radio-button label="1">正常</el-radio-button>
+                            <el-radio-button label="2">舌尖凹</el-radio-button>
+                            <el-radio-button label="3">舌面凹</el-radio-button>
+                            <el-radio-button label="4">舌面凸</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="苔色" prop="t5" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t5" style="display: flex;" size="mini">
+                            <el-radio-button label="1">白苔</el-radio-button>
+                            <el-radio-button label="2">黄苔</el-radio-button>
+                            <el-radio-button label="3">灰黑苔</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="苔质" prop="t6" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t6" style="display: flex;" size="mini">
+                            <el-radio-button label="1">厚苔</el-radio-button>
+                            <el-radio-button label="2">薄苔</el-radio-button>
+                            <el-radio-button label="3">腻苔</el-radio-button>
+                            <el-radio-button label="4">腐苔</el-radio-button>
+                            <el-radio-button label="5">润苔</el-radio-button>
+                            <el-radio-button label="6">燥苔</el-radio-button>
+                            <el-radio-button label="7">偏苔</el-radio-button>
+                            <el-radio-button label="8">剥苔</el-radio-button>
+                            <el-radio-button label="9">少苔</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌态" prop="t7" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t7" style="display: flex;" size="mini">
+                            <el-radio-button label="1">正常</el-radio-button>
+                            <el-radio-button label="2">痿软舌</el-radio-button>
+                            <el-radio-button label="3">颤抖舌</el-radio-button>
+                            <el-radio-button label="4">歪斜舌</el-radio-button>
+                            <el-radio-button label="5">强硬舌</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="舌体" prop="t8" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.t8" style="display: flex;" size="mini">
+                            <el-radio-button label="1">正常</el-radio-button>
+                            <el-radio-button label="2">左大</el-radio-button>
+                            <el-radio-button label="3">右大</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+            </div>
+
+            <!--病史-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title">病史</div>
+                </el-col>
+            </el-row>
+            <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="高血压病程" prop="h1" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.h1" style="display: flex;" size="mini">
+                            <el-radio-button label="1">＜1年</el-radio-button>
+                            <el-radio-button label="2">2-3年</el-radio-button>
+                            <el-radio-button label="3">4-5年</el-radio-button>
+                            <el-radio-button label="4">6-7年</el-radio-button>
+                            <el-radio-button label="5">8-9年</el-radio-button>
+                            <el-radio-button label="6">10-15年</el-radio-button>
+                            <el-radio-button label="7">＞15年</el-radio-button>
+                            <el-radio-button label="8">不知道</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="是否有家族史" prop="h2" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.h2" style="display: flex;" size="mini">
+                            <el-radio-button label="1">否</el-radio-button>
+                            <el-radio-button label="2">是</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="是否出现过高血压并发症" prop="h3"
+                                  style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
+                        <el-radio-group v-model="editFormData.h3" style="display: flex;" size="mini">
+                            <el-radio-button label="1">否</el-radio-button>
+                            <el-radio-button label="2">是</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="是否有既往病史" prop="h4"
+                                  style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
+                        <el-radio-group v-model="editFormData.h4" style="display: flex;" size="mini">
+                            <el-radio-button label="1">否</el-radio-button>
+                            <el-radio-button label="2">是</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+            </div>
+
+            <!--临床症状-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title">临床症状</div>
+                </el-col>
+            </el-row>
+            <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="眩晕" prop="s1" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s1" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">头晕眼花，时作时止</el-radio-button>
+                            <el-radio-button label="3">视物旋转，不能行走</el-radio-button>
+                            <el-radio-button label="4">眩晕欲仆，不能站立</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="头痛" prop="s2" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s2" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">轻微头痛，时作时止</el-radio-button>
+                            <el-radio-button label="3">头痛可忍，持续不止</el-radio-button>
+                            <el-radio-button label="4">头痛难忍，上冲额顶</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="急躁易怒" prop="s3" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s3" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">心烦偶躁</el-radio-button>
+                            <el-radio-button label="3">心烦急躁，遇事易怒</el-radio-button>
+                            <el-radio-button label="4">烦躁易怒，不能自止</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="腰酸" prop="s4" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s4" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">晨起腰酸，捶打可止</el-radio-button>
+                            <el-radio-button label="3">持续腰酸，劳作加重</el-radio-button>
+                            <el-radio-button label="4">腰酸如折，休息不止</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="膝软" prop="s5" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s5" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">微觉膝软乏力</el-radio-button>
+                            <el-radio-button label="3">膝软不任重物</el-radio-button>
+                            <el-radio-button label="4">膝软不欲行走</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="五心烦热" prop="s6" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s6" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">晚间手足心热</el-radio-button>
+                            <el-radio-button label="3">心烦手足心灼热</el-radio-button>
+                            <el-radio-button label="4">膝烦热不欲衣被</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="头昏沉" prop="s7" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s7" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">微觉头沉</el-radio-button>
+                            <el-radio-button label="3">头重似蒙布</el-radio-button>
+                            <el-radio-button label="4">头重如戴帽而紧</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="头胀" prop="s8" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s8" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">轻微胀痛</el-radio-button>
+                            <el-radio-button label="3">明显胀痛</el-radio-button>
+                            <el-radio-button label="4">剧烈胀痛，难以忍受</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="胸闷" prop="s9" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s9" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">轻微胸闷</el-radio-button>
+                            <el-radio-button label="3">胸闷明显，时见太息</el-radio-button>
+                            <el-radio-button label="4">胸闷如窒</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="呕吐痰涎" prop="s10" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s10" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">恶心偶见痰涎清晰</el-radio-button>
+                            <el-radio-button label="3">干呕时吐痰涎如</el-radio-button>
+                            <el-radio-button label="4">呕吐痰涎量多</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="畏寒肢冷" prop="s11" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s11" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">微畏寒</el-radio-button>
+                            <el-radio-button label="3">畏寒肢冷明显</el-radio-button>
+                            <el-radio-button label="4">畏寒肢冷，欲加衣被</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="面赤目赤" prop="s12" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s12" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">微红赤</el-radio-button>
+                            <el-radio-button label="3">明显红赤</el-radio-button>
+                            <el-radio-button label="4">面赤如妆，目赤如鸠眼</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="口干" prop="s13" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s13" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">口微干</el-radio-button>
+                            <el-radio-button label="3">口干少津</el-radio-button>
+                            <el-radio-button label="4">口干时饮水</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="口苦" prop="s14" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s14" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">晨起口苦</el-radio-button>
+                            <el-radio-button label="3">口苦食不知味</el-radio-button>
+                            <el-radio-button label="4">口苦而涩</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="便秘" prop="s15" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s15" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">大便干，每日—行</el-radio-button>
+                            <el-radio-button label="3">大便秘结，两日一行</el-radio-button>
+                            <el-radio-button label="4">大便艰难，数日一行</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="溲赤" prop="s16" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s16" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">小便稍黄</el-radio-button>
+                            <el-radio-button label="3">小便黄而少</el-radio-button>
+                            <el-radio-button label="4">小便黄赤不利</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="心悸" prop="s17" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s17" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">偶见轻微心悸</el-radio-button>
+                            <el-radio-button label="3">心悸阵作</el-radio-button>
+                            <el-radio-button label="4">小心悸怔仲</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="失眠" prop="s18" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s18" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">睡眠稍有减少</el-radio-button>
+                            <el-radio-button label="3">时见失眠</el-radio-button>
+                            <el-radio-button label="4">不能入睡</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="耳鸣" prop="s19" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s19" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">耳鸣轻微</el-radio-button>
+                            <el-radio-button label="3">耳鸣重听，时作时止</el-radio-button>
+                            <el-radio-button label="4">耳鸣不止，听力减退</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="健忘" prop="s20" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s20" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">偶见忘事，尚可记起</el-radio-button>
+                            <el-radio-button label="3">时见忘事，不易想起</el-radio-button>
+                            <el-radio-button label="4">转瞬即见遗忘，不能回忆</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="口淡" prop="s21" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s21" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">口中轻微无味</el-radio-button>
+                            <el-radio-button label="3">口淡较重</el-radio-button>
+                            <el-radio-button label="4">口淡不欲饮食</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="食少" prop="s22" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s22" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">饮食稍有减少</el-radio-button>
+                            <el-radio-button label="3">饮食减少</el-radio-button>
+                            <el-radio-button label="4">饮食明显减少</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="气短" prop="s23" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s23" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">活动后气短</el-radio-button>
+                            <el-radio-button label="3">未活动亦气短</el-radio-button>
+                            <el-radio-button label="4">气短较重</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+                <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
+                    <el-form-item label="夜尿频" prop="s24" style="display: flex; align-items: center; flex: 1;">
+                        <el-radio-group v-model="editFormData.s24" style="display: flex;" size="mini">
+                            <el-radio-button label="1">无</el-radio-button>
+                            <el-radio-button label="2">夜尿1次</el-radio-button>
+                            <el-radio-button label="3">夜尿2—3次</el-radio-button>
+                            <el-radio-button label="4">夜尿3次以上</el-radio-button>
+                        </el-radio-group>
+                    </el-form-item>
+                </el-form>
+
+            </div>
+
+            <!--辅助检查-->
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title">辅助检查</div>
+                </el-col>
+            </el-row>
+            <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
+                <el-form :model="editFormData" label-width="100px"
+                         style="display: flex; flex-direction: column;">
+                    <el-form-item label="尿红蛋白（p/ul）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e1" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="尿白蛋白（p/ul）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e2" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="血红蛋白（g/l）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e3" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="红细胞压积（%）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e4" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="肌酐（umol/l）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e5" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="尿酸（umol/l）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e6" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="甘油三酯（mmol/l）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e7" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="低密度脂蛋白（mmol/l）"
+                                  style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e8" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="高密度脂蛋白（mmol/l）"
+                                  style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e9" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                    <el-form-item label="葡萄糖（mmol/l）" style="margin-right: 40px; display: flex; white-space: nowrap;">
+                        <el-input v-model.number="editFormData.e10" type="number" step="0.01"></el-input>
+                    </el-form-item>
+                </el-form>
+            </div>
+
+            <el-row>
+                <el-col :span="24">
+                    <div class="grid-content section_title"></div>
+                </el-col>
+            </el-row>
+
+        </el-dialog>
+        <!-- 查看病例弹框结束 -->
+    </div>
+</el-card>
+
+
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script src="/static/echarts/echarts.min.js"></script>
+
+<script>
+    // import axios from 'axios';
+    // import debounce from 'lodash/debounce';
+
+    new Vue({
+
+        el: '#app',
+        data: function () {
+            return {
+
+                dialogEditVisible: false,  // 查看病例弹框显隐控制变量
+                formData: {    // 接收病例id和模型两个参数
+                    model_id: 'TMSCH',  // 默认选择 TMSCH 模型
+                    case_id: '',
+                    predict_id: '',
+                },
+                syndromeDiagnosisResultsTemp: '',  // 暂存模型诊断结果
+                syndromeDiagnosisResults: '',  // 证型诊断结果
+                syndromeDiagnosisResultsCnName: '',  // 证型诊断结果中文名字
+                editFormData: { // 查看病例之表单数据
+                    name: '',
+                    age: '',
+                    gender: '',
+                    // tongue = []
+                    t1: '',
+                    t2: '',
+                    t3: '',
+                    t4: '',
+                    t5: '',
+                    t6: '',
+                    t7: '',
+                    t8: '',
+                    // history = []
+                    h1: '',
+                    h2: '',
+                    h3: '',
+                    h4: '',
+                    // symptoms = []
+                    s1: '',
+                    s2: '',
+                    s3: '',
+                    s4: '',
+                    s5: '',
+                    s6: '',
+                    s7: '',
+                    s8: '',
+                    s9: '',
+                    s10: '',
+                    s11: '',
+                    s12: '',
+                    s13: '',
+                    s14: '',
+                    s15: '',
+                    s16: '',
+                    s17: '',
+                    s18: '',
+                    s19: '',
+                    s20: '',
+                    s21: '',
+                    s22: '',
+                    s23: '',
+                    s24: '',
+                    // examination = []
+                    e1: '',
+                    e2: '',
+                    e3: '',
+                    e4: '',
+                    e5: '',
+                    e6: '',
+                    e7: '',
+                    e8: '',
+                    e9: '',
+                    e10: '',
+                },
+                showChart: false,  // 表示图表是否需要显示
+                modelLoading: false,  // 转圈圈的东西
+                caseIdList: [],  // caseIdList: [] 是从后端获取的病例 ID 列表
+                syndromeDistribution: {  // 证型分布
+                    deficiency_in_both_yin_and_yang: 0.0,  // 阴阳两虚证
+                    yin_deficiency_accompanied_by_yang_excess: 0.0,  // 阴虚阳亢证
+                    congestion_of_phlegm_and_dampness: 0.0,  // 痰湿壅生证
+                    heightened_liver_fire: 0.0,  // 肝火亢盛证
+                    uncertainty: 0.0,  // 不确定性
+                },
+            };
+        },
+        mounted() {
+            // this.get_mass_function_result();
+            // this.querySearch();
+            this.cc();
+        },
+        computed: {
+            // 开始预测、查看病例。没有case_id时，这俩按钮不可用。
+            computedData() {
+                if (!this.formData.case_id) {
+                    return {
+                        isDisabled: true,
+                        message: '请输入病例ID',
+                    };
+                } else {
+                    return {
+                        isDisabled: false,
+                        message: '',
+                    };
+                }
+            },
+        },
+        methods: {
+            async handleInput(queryString) {
+                const queryText = queryString.trim();
+
+                // 判断输入是否为空或者非数字
+                if (isNaN(Number(queryText))) {
+                    this.$message.error({
+                        message: '请输入正确的病例ID',
+                        duration: 2000
+                    });
+                    this.$set(this.computedData, 'isDisabled', true); // 禁用按钮
+                }
+            },
+            // 根据查询词获取选项列表
+            async querySearch(queryString, cb) {
+                // await new Promise(resolve => setTimeout(resolve, 1000)); // 延迟 1 秒执行
+                // 首先通过 trim() 去除输入的字符串的前后空格
+                const queryText = queryString.trim();
+                // 只有输入了数字才去请求匹配项
+                if (/^\d+$/.test(queryText) && queryText.length > 0) {
+                    try {
+                        const {data: res} = await axios.get('/nerweb/get_caseId_list', {
+                            params: {
+                                "caseId": queryText,
+                            }
+                        })
+                        // const suggestions = res.caseId_list.map(item => ({value: item, label: item}));  // 就差这句
+                        const suggestions = res.caseId_list.map(item => ({
+                            value: item,
+                            label: item,
+                        }));
+                        this.formData.case_id = queryText
+                        this.showChart = false
+                        setTimeout(() => {
+                            cb(suggestions);
+                        }, 30);  // 延迟 30 毫秒调用回调函数 cb
+                    } catch (error) {
+                        throw new Error('获取数据失败');
+                    }
+                } else {
+                    // 否则将输入框的选项列表清空，同时回调一个空数组。
+                    this.caseIdList = [];
+                    cb([]);
+                }
+            },
+            // 选中选项后执行的操作
+            onSelect(selectedItem) {
+                this.formData.case_id = selectedItem.value;
+                // this.$emit('select', selectedItem);
+            },
+            // 查看病例
+            async view_case_data() {
+                const {data: res} = await axios.get('/annotationDataManagement/modify_case', {params: {id: this.formData.case_id}})
+                this.editFormData = {...this.editFormData, ...res}
+                await new Promise(resolve => setTimeout(resolve, 30));  //休息30毫秒
+                this.dialogEditVisible = true
+            },
+            // 开始预测
+            async get_mass_function_result() {
+                this.modelLoading = true  // 打开转圈圈，让你无从选择
+                // 显示 "证型预测中，请稍后"
+                this.$notify({
+                    message: '证型预测中，请稍后',
+                    type: 'loading',
+                    duration: 2000,
+                });
+                // 先获取数据
+                const {data: res} = await axios.get('/nerweb/get_mass_function_result', {
+                    params: {
+                        case_id: this.formData.case_id,
+                        model_id: this.formData.model_id,
+                    }
+                })
+                // 等待两秒后，将 this.modelLoading 设置为 false
+                setTimeout(() => {
+                    this.modelLoading = false;
+                }, 2000);
+                await new Promise(resolve => setTimeout(resolve, 2000));  //休息2秒
+                if (res.code === 1) {
+                    this.syndromeDiagnosisResultsTemp = res.syndromeDiagnosisResults;
+                    this.syndromeDiagnosisResults = res.syndromeDiagnosisResults.toString();
+                    this.syndromeDiagnosisResultsCnName = res.syndromeDiagnosisResultsCnName;
+                    this.syndromeDistribution = {...this.syndromeDistribution, ...res.syndromeDistribution};
+                    this.formData.predict_id = this.formData.case_id;
+                    this.showChart = true  // 展开图标
+                    // 在页面数据更新后，立即调用 cc 函数完成图表的渲染
+                    this.$nextTick(() => {
+                        this.cc();
+                    });
+                    this.$message({
+                        message: `病例${this.formData.case_id}证型预测为:${this.syndromeDiagnosisResultsCnName}`,
+                        duration: 2000,
+                        customClass: 'message-box',
+                    }).$el.style.top = '50%';
+                    this.$el.style.left = '50%';
+                } else {
+                    this.$alert(res.msg, '', {
+                        confirmButtonText: '',
+                        duration: 2000,
+                        customClass: 'message-box'
+                    }).$el.style.top = '50%';
+                    this.$el.style.left = '50%';
+                    this.showChart = false  // 展开图标
+                    this.syndromeDiagnosisResults = '';
+                    this.syndromeDiagnosisResultsCnName = '';
+                    this.formData.predict_id = '';
+                    this.syndromeDistribution = {  // 证型分布置空
+                        deficiency_in_both_yin_and_yang: 0.0,  // 阴阳两虚证
+                        yin_deficiency_accompanied_by_yang_excess: 0.0,  // 阴虚阳亢证
+                        congestion_of_phlegm_and_dampness: 0.0,  // 痰湿壅生证
+                        heightened_liver_fire: 0.0,  // 肝火亢盛证
+                        uncertainty: 0.0,  // 不确定性
+                    };
+                }
+
+            },
+            cc() {
+                // var echarts = require('echarts');
+                const chartDom = document.getElementById('mainA');
+                const myChart = echarts.init(chartDom);
+                let returnData = this.syndromeDistribution;
+                const option = {
+                    legend: {
+                        top: 'bottom'
+                    },
+                    toolbox: {
+                        show: true,
+                        feature: {
+                            mark: {show: true},
+                            dataView: {show: true, readOnly: false},
+                            restore: {show: true},
+                            saveAsImage: {show: true, name: `${this.formData.case_id}_证型概率分配图`},
+                        }
+                    },
+                    series: [
+                        {
+                            name: '证型概率分配',
+                            type: 'pie',
+                            radius: [50, 150],
+                            center: ['50%', '50%'],
+                            roseType: 'area',
+                            itemStyle: {
+                                borderRadius: 8
+                            },
+                            label: {
+                                // show: false,
+                                // position: 'center',
+                                formatter: '{b} ({d}%)', // show both name and percentage
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2, // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal',
+                                    // position: 'center',
+                                    formatter: '{b} ({d}%)', // show both name and percentage
+                                    textStyle: {
+                                        textBorderColor: '#fff', // add white stroke to the label text
+                                        textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                    }
+                                }
+                            },
+                            data: [
+                                {value: returnData.deficiency_in_both_yin_and_yang, name: '阴阳两虚证'},
+                                {value: returnData.yin_deficiency_accompanied_by_yang_excess, name: '阴虚阳亢证'},
+                                {value: returnData.congestion_of_phlegm_and_dampness, name: '痰湿壅盛证'},
+                                {value: returnData.heightened_liver_fire, name: '肝火亢盛证'},
+                                {value: returnData.uncertainty, name: '不确定性'},
+
+                            ]
+                        }
+                    ]
+                };
+                option && myChart.setOption(option);
+
+            },
+            // 保存预测结果
+            async save_prediction_syndrome() {
+                const {data: res} = await axios.get('/nerweb/save_prediction_syndrome', {
+                    params: {
+                        case_id: this.formData.case_id,
+                        original_syndrome: this.syndromeDiagnosisResultsTemp,
+                        current_syndrome: this.syndromeDiagnosisResults,
+                    }
+                })
+                this.$message(res.msg, '', {
+                    duration: 2000,
+                    type: 'success', // 定义颜色的属性
+                    customClass: 'message-box'
+                }).$el.style.top = '50%';
+                this.$el.style.left = '50%';
+                if (res.code === 0) {
+                    setTimeout(() => {
+                        this.showChart = false;
+                    }, 3000);
+                }
+            },
+
+            // updateChart(data) {
+            //     const chart = echarts.init(this.$refs.chart);
+            //     const option = {
+            //         tooltip: {
+            //             trigger: 'item',
+            //         },
+            //         toolbox: {
+            //             show: true,
+            //             feature: {
+            //                 mark: {show: true},
+            //                 dataView: {show: true, readOnly: false},
+            //                 restore: {show: true},
+            //                 saveAsImage: {show: true}
+            //             }
+            //         },
+            //         legend: {
+            //             orient: 'vertical',
+            //             left: 'left',
+            //         },
+            //         series: [
+            //             {
+            //                 name: 'Access From',
+            //                 type: 'pie',
+            //                 radius: '50%',
+            //                 data: data,
+            //                 emphasis: {
+            //                     itemStyle: {
+            //                         shadowBlur: 10,
+            //                         shadowOffsetX: 0,
+            //                         shadowColor: 'rgba(0, 0, 0, 0.5)',
+            //                     },
+            //                 },
+            //             },
+            //         ],
+            //     };
+            //     chart.setOption(option);
+            //     this.showChart = true;
+            // },
+            //获取可用使用的模型列表
+            async get_model_list() {
+                const {data: res} = await axios.get('/nerweb/get_model_list')
+                this.modelData = res
+            },
+            //加载模型
+            // async selectModel() {
+            //     this.modelLoading = true
+            //     const {data: res} = await axios.get('/nerweb/load_model', {params: {"modelname": this.form.model_id}})
+            //     this.modelLoading = false
+            //     this.$message.success("模型加载成功！")
+            //     this.disableTag = false
+            // },
+            //添加
+            addData() {
+                this.tableData.push({
+                    edit: true,
+                    entity: '',
+                    pos_start: '',
+                    pos_end: '',
+                    category: ''
+                });
+            },
+            //确认添加
+            confirmAdd(row) {
+                if (row.entity == "" || row.pos_start == "" || row.pos_end == "" || row.category == "") {
+                    this.$message.success("修改不能为空值！");
+                    row.edit = true;
+                } else {
+                    row.edit = false;
+                }
+            },
+            //修改
+            editData(row) {
+                row.edit = true;
+            },
+            //删除
+            deleteData(row, index) {
+                this.tableData.splice(index, 1);
+            },
+            async submitData() {
+                data = {"original_text": this.form.desc, "entityData": this.tableData}
+                // alert(JSON.stringify(data))
+                const {data: res} = await axios.post('/nerweb/submitData', data)
+                const that = this
+                if (res.code == 1) {
+                    // this.$message.success("数据已保存");
+                    this.$alert('数据已保存', '', {
+                        confirmButtonText: '确定',
+                        callback: action => {
+                            //todo跳转
+                            that.tableData = []
+                            that.original_text = ""
+                            that.label_text = ""
+                            that.form.desc = ""
+                            that.popoverVisible = false
+                            that.show_result = false
+                        }
+                    });
+                }
+            },
+            async getStatisticsData() {
+                //本周标记的实体与系统实体总数量的比例，渲染饼图(
+                var myChart1 = document.querySelector("#myChart1");
+                var myChart1 = echarts.init(myChart1);
+                var option1 = {
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        top: '5%',
+                        left: 'left',
+                        textStyle: {
+                            color: '#fff' // set the color of the legend label to white
+                        }
+                    },
+                    series: [
+                        {
+                            data: [
+                                {value: 1855, name: '阴阳两虚证'},
+                                {value: 766, name: '阴虚阳亢证'},
+                                {value: 599, name: '痰湿壅盛证'},
+                                {value: 684, name: '肝火亢盛证'},
+                                {value: 500, name: '尚未诊断'}
+                            ],
+                            name: '系统总体',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 10,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: false,
+                                position: 'center',
+                                formatter: '{b} ({d}%)',
+                                // textStyle: {
+                                //   color: '#fff' // set the font color to white
+                                //   }
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal',
+                                    //   textStyle: {
+                                    // color: '#fff' // set the font color to white
+                                    // }
+                                }
+                            },
+                            labelLine: {
+                                show: false
+                            }
+                        }
+                    ]
+                };
+                option1 && myChart1.setOption(option1);
+            },
+            //点击开始模型识别获取实体结数据
+            async get_ner_result() {
+                this.show_result = true
+                this.disableTag = true
+                this.label_text = ''
+                this.loading = true
+                this.tableData = []
+                const {data: res} = await axios.post('/nerweb/get_ner_result', {
+                    'text': this.form.desc,
+                    'model': this.form.model
+                })
+                this.loading = false
+                this.disableTag = false
+                const original_text = res.original_text
+                let typeData = res.typeData
+                for (let i in typeData) {
+                    typeData[i]["edit"] = false
+                }
+                this.tableData = typeData
+                let str = ""
+                let last_pos = 0;
+                for (let i = 0; i < typeData.length; i++) {
+                    const pos_start = typeData[i]["pos_start"]
+                    const pos_end = typeData[i]["pos_end"]
+                    const category = typeData[i]["category"]
+                    let beforeStr = original_text.substring(last_pos, pos_start)
+                    str = str + beforeStr
+                    const entity = original_text.substring(pos_start, pos_end)
+                    let label = ""
+                    if (category == "解剖部位") {
+                        label = "<b class='type_jie'>" + entity + "</b>"
+                    }
+                    if (category == "手术") {
+                        label = "<b class='type_shou'>" + entity + "</b>"
+                    }
+                    if (category == "药物") {
+                        label = "<b class='type_yao'>" + entity + "</b>"
+                    }
+                    if (category == "独立症状") {
+                        label = "<b class='type_du'>" + entity + "</b>"
+                    }
+                    if (category == "症状描述") {
+                        label = "<b class='type_zheng'>" + entity + "</b>"
+                    }
+                    str = str + label
+                    last_pos = pos_end
+                }
+                this.label_text = str + original_text.substring(last_pos)
+            },
+            // 鼠标选择的方法
+            handleMouseSelect(desc) {
+                // window.getSelection().toString()获取鼠标选定的文字
+                let text = window.getSelection().toString()
+                if (text !== '') {
+                    const index_arr = []
+                    // 颜色、背景可以自行更改
+                    let entity_start = desc.indexOf(text)
+                    let entity_end = entity_start + text.length
+                    let entity_start1;
+                    if (entity_start1 = -1) {
+                        index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                    }
+                    while (entity_start != -1) {
+                        entity_start = desc.indexOf(text, entity_start + 1)
+                        entity_end = entity_start + text.length
+                        if (entity_start != -1) {
+                            index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                        }
+
+
+                    }
+                    this.popoverVisible = true
+                    console.log(index_arr)
+                    this.entity_info = index_arr
+                }
+            },
+        },
+    })
+</script>
+
+</html>
+
+

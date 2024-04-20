@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        html {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background-color: #f1f1f1;
+            width: 98%;
+            height: 98%;
+            box-sizing: border-box;
+        }
+
+        /*图框*/
+        .graph_box {
+            /*background-image: linear-gradient(to bottom, #151b36, #4c5dbe);*/
+            background-color: #151b36;
+            height: 98%;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .el-row {
+            margin-bottom: 20px;
+        }
+
+        .el-col {
+            border-radius: 4px;
+        }
+
+        .bg-purple-dark {
+            background: #99a9bf;
+        }
+
+        .bg-purple {
+            height: 200px;
+            /*background: #1b2342;*/
+            background: #d3dce6;
+            background: linear-gradient(to bottom, #1b2342, #1e2760);
+            color: #fff;
+        }
+
+        .bg-purple-light {
+            background: #e5e9f2;
+        }
+
+        .grid-content {
+            border-radius: 4px;
+            min-height: 36px;
+        }
+
+        .row-bg {
+            padding: 10px 0;
+            background-color: #f9fafc;
+        }
+
+        .el-card {
+            border: none;
+        }
+
+        .el-card .el-card__header {
+            padding: 10px 5px;
+            color: #fff;
+            border-bottom: 1px solid #aaa;
+        }
+
+        .total_number {
+            font-size: 30px;
+            color: #fff;
+        }
+
+        .number {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            justify-content: center;
+            padding-top: 30px;
+        }
+
+        #myChart1 {
+            width: 100%;
+            height: 300px;
+        }
+
+        #Echart3 {
+            width: 100%;
+            height: 300px;
+        }
+
+        .el-card__body {
+            box-sizing: border-box;
+        }
+
+        .second_box {
+            height: 50%;
+        }
+
+        .second_box .el-card__body {
+            height: 100%;
+        }
+
+    </style>
+</head>
+<body>
+<div id="app" class="graph_box">
+    <el-row :gutter="20">
+        <el-col :span="6">
+            <el-card class="bg-purple">
+                <div slot="header" class="clearfix">
+                    系统中病例总数
+                </div>
+                <div class="total_number number" v-text="total_EMRs">
+                </div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="bg-purple">
+                <div slot="header" class="clearfix">
+                    系统中已诊断病例总数
+                </div>
+                <div class="total_number number" v-text="total_entitys">
+                </div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="bg-purple">
+                <div slot="header" class="clearfix">
+                    该用户录入病例总数
+                </div>
+                <div class="total_number number" v-text="user_total_EMRs">
+                </div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="bg-purple">
+                <div slot="header" class="clearfix">
+                    该用户已诊断病例总数
+                </div>
+                <div class="total_number number" v-text="user_entitys">
+                    155
+                </div>
+            </el-card>
+        </el-col>
+    </el-row>
+    <el-row :gutter="20">
+        <el-col :span="12">
+            <el-card class="bg-purple second_box">
+                <div slot="header" class="clearfix">
+                    系统病例总体中医证型统计11
+                </div>
+                <div class="total_number" id="myChart1">
+                </div>
+            </el-card>
+        </el-col>
+        <el-col :span="12">
+            <el-card class="bg-purple second_box">
+                <div slot="header" class="clearfix">
+                    该用户录入病例总体中医证型统计
+                </div>
+                <div class="total_number" id="Echart3">
+                </div>
+            </el-card>
+        </el-col>
+    </el-row>
+</div>
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/echarts/echarts.min.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    // 在 HTML 页面中创建一个新的 Vue 实例，可以理解为一个 Vue 应用程序的入口
+    /* 在这个实例中，可以定义该 Vue 应用程序所需要的数据、模板、挂载点以及各种生命周期钩子函数。
+    通过这个实例，Vue 能够将数据和 UI 绑定起来，实现双向数据绑定，从而让页面显示和数据保持同步。*/
+    new Vue({
+        el: '#app', // 指定了 Vue 实例的挂载点，即 Vue 实例将会在 id 为 "app" 的 DOM 元素内部进行挂载。
+        data() {
+            // 这是 Vue.js 组件中的数据选项，它定义了组件中的数据对象，用于存储组件内部的数据，并返回一个包含这些数据的对象。
+            // 这些数据将被绑定到组件的模板中，并能够实现数据的响应式更新。
+            return {
+                TOTAL: "1",                 // 系统总量
+                A: "",                      // 阴阳两虚证
+                B: "",                      // 阴虚阳亢证
+                C: "",                      // 痰湿壅盛证
+                D: "",                      // 肝火亢盛证
+                UNKNOWN: "",                // 未知疾病的数量
+                user_TOTAL: "1",            // 用户录入的总量
+                user_A: "",                 // 用户录入的阴阳两虚证数量
+                user_B: "",                 // 用户录入的阴虚阳亢证数量
+                user_C: "",                 // 用户录入的痰湿壅盛证数量
+                user_D: "",                 // 用户录入的肝火亢盛证数量
+                user_UNKNOWN: "",           // 用户录入的未知疾病数量
+            }
+        },
+        mounted() {
+            // mounted() 是 Vue.js 中的生命周期函数之一，表示组件挂载后会自动执行的函数，实现对页面数据的获取和渲染。
+            this.getStatisticsData();
+        },
+        methods: {
+            /* 这部分是Vue中的methods对象，其中定义了一个异步方法getStatisticsData()，
+            该方法通过axios库向服务器发起GET请求，获取统计数据，并根据返回的数据渲染饼图和柱状图。
+            该方法在Vue实例中通过mounted钩子函数调用，表示在Vue实例挂载到DOM后立即执行。*/
+            async getStatisticsData() {  // 异步函数
+                // 发起 GET 请求，获取统计数据
+                const {data: res} = await axios.get('/caseDataOperation/get_case_statistics', {params: {"user_id": 1}});
+                console.log(res);
+                this.total_EMRs = res.TOTAL; // 系统总量
+                this.user_total_EMRs = res.user_TOTAL; // 用户录入的总量
+                this.total_entitys = res.TOTAL - res.UNKNOWN; // 实体总量（不包括未知实体）
+                this.week_entitys = res.week_entitys; // 本周录入的实体数量
+                this.categoryList = res.categoryList; // 实体类型列表
+                this.user_entitys = res.user_TOTAL - res.user_UNKNOWN; // 用户录入的实体数量（不包括未知实体）
+                // 渲染饼图（本周标记的实体与系统实体总数量的比例）
+                var myChart1 = document.querySelector("#myChart1");
+                var myChart1 = echarts.init(myChart1);
+                var option1 = {
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        top: '5%',
+                        left: 'left',
+                        textStyle: {
+                            color: '#fff' // 设置图例标签颜色为白色
+                        }
+                    },
+                    series: [
+                        {
+                            data: [
+                                {value: res.A, name: '阴阳两虚证'},
+                                {value: res.B, name: '阴虚阳亢证'},
+                                {value: res.C, name: '痰湿壅盛证'},
+                                {value: res.D, name: '肝火亢盛证'},
+                                {value: res.UNKNOWN, name: '尚未诊断'}
+                            ],
+                            name: '系统总体',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 10,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: false,
+                                position: 'center',
+                                formatter: '{b} ({d}%)',
+                                // textStyle: {
+                                //   color: '#fff' // set the font color to white
+                                //   }
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal',
+                                    //   textStyle: {
+                                    // color: '#fff' // set the font color to white
+                                    // }
+                                }
+                            },
+                            labelLine: {
+                                show: false
+                            }
+                        }
+                    ]
+                };
+                option1 && myChart1.setOption(option1);
+                const categoryTitle = []
+                const categoryNum = []
+                for (let item in this.categoryList) {
+                    categoryTitle[item] = this.categoryList[item].category
+                    categoryNum[item] = this.categoryList[item].num
+                }
+                console.log(categoryTitle)
+                console.log(categoryNum)
+
+                var Echart3 = document.querySelector("#Echart3");
+                var myChart3 = echarts.init(Echart3);
+                var option3 = {
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        top: '5%',
+                        left: 'left',
+                        textStyle: {
+                            color: '#fff' // set the color of the legend label to white
+                        }
+                    },
+                    series: [
+                        {
+                            data: [
+                                {value: res.user_A, name: '阴阳两虚证'},
+                                {value: res.user_B, name: '阴虚阳亢证'},
+                                {value: res.user_C, name: '痰湿壅盛证'},
+                                {value: res.user_D, name: '肝火亢盛证'},
+                                {value: res.user_UNKNOWN, name: '尚未诊断'}
+                            ],
+                            name: '用户录入',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 20,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: false,
+                                position: 'center',
+                                formatter: '{b} ({d}%)', // show both name and percentage
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal'
+                                }
+                            },
+                            labelLine: {
+                                show: false
+                            }
+                        }
+                    ]
+                };
+                option3 && myChart3.setOption(option3);
+            }
+        }
+    })
+</script>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            background-color: #f1f1f1;
+            padding: 15px;
+        }
+
+        .el-form {
+            background-color: #fff;
+        }
+
+        .el-select, .el-input {
+            width: 500px;
+        }
+
+        .result_title {
+            padding: 18px 20px;
+            border-bottom: 1px solid #EBEEF5;
+            box-sizing: border-box;
+        }
+
+        .showResult {
+            height: 300px;
+            display: block;
+        }
+
+        .ResultTitle {
+            padding: 18px 20px 20px 0px;
+            box-sizing: border-box;
+            font-size: 18px;
+        }
+
+        .ResultShow {
+            /* box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1); */
+            height: 250px;
+            padding: 10px 20px;
+            margin-left: 100px;
+            margin-bottom: 50px;
+            border: 1px solid #DCDFE6;
+            overflow: scroll;
+        }
+
+        .el-button {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<el-card id="app">
+    <el-button type="primary" @click="dialogVisible = true">添加模型</el-button>
+    <el-table
+            :data="tableData"
+            border
+            style="width: 100%">
+        <el-table-column
+                prop="id"
+                label="id"
+                width="80">
+        </el-table-column>
+        <el-table-column
+                prop="model_name"
+                label="模型名称">
+        </el-table-column>
+        <el-table-column
+                prop="created_time"
+                label="创建时间">
+        </el-table-column>
+        <el-table-column
+                prop="username"
+                label="创建用户">
+        </el-table-column>
+        <el-table-column
+                prop="is_active"
+                label="是否已训练">
+        </el-table-column>
+        <el-table-column label="操作" width="200">
+            <template slot-scope="scope">
+                <el-button
+                        size="mini"
+                        type="danger"
+                        @click="handleDelete(scope.row)">删除
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <!-- 添加模型弹框开始 -->
+    <el-dialog
+            title="添加模型"
+            :visible.sync="dialogVisible"
+            width="40%">
+        <span></span>
+        <el-form ref="form" :model="form">
+            <el-form-item label="模型名称">
+                <el-input v-model="form.model_name" :style="{ width: '80%' }"></el-input>
+            </el-form-item>
+        </el-form>
+        <span slot="footer" class="dialog-footer">
+    <el-button @click="dialogVisible = false">取 消</el-button>
+    <el-button type="primary" @click="submitData">确 定</el-button>
+  </span>
+    </el-dialog>
+</el-card>
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: function () {
+            return {
+                tableData: [],
+                dialogVisible: false,
+                form: {
+                    model_name: ''
+                }
+            }
+        },
+        mounted() {
+            this.get_model_list()
+        },
+        methods: {
+            // 获取模型列表
+            async get_model_list() {
+                try {
+                    const {data: res} = await axios.get('/model/get_model_list')
+                    this.tableData = res
+                } catch (err) {
+                    console.log(err)
+                }
+            },
+            // 用于重置一个特定的表单（form）。具体来说， resetForm 方法接受一个参数 formName，用于指定需要重置的表单的名字。
+            resetForm(formName) {
+                this.$refs[formName].resetFields();
+                this.$message.success("重置成功！");
+            },
+            handleDelete(row) {
+                console.log(row)
+                let that = this
+                this.$confirm('此操作将永久删除该文件, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.get('/model/delete_model', {params: {id: row.id}}).then(res => {
+                        console.log(res)
+                        if (res.data.code == 1) {
+                            that.$message({
+                                type: 'success',
+                                message: '删除成功!'
+                            });
+                            that.get_model_list()
+                        }
+                    })
+
+                }).catch(() => {
+                    that.$message({
+                        type: 'info',
+                        message: '已取消删除'
+                    });
+                });
+            },
+            //确认添加(没法添加)
+            async submitData() {
+                //较命名识别有改动
+                if (this.form.model_name != 'DS' && this.form.model_name != 'DS-Pseudo' && this.form.model_name != 'TMSCH') {
+                    this.$message({
+                        type: 'info',
+                        message: '后台暂时未新增该模型！！！'
+                    });
+                    this.form.model_name = ''
+                    return
+                }
+                for (let item in this.tableData) {
+                    if (this.tableData[item]['model_name'] == this.form.model_name) {
+                        this.$message({
+                            type: 'info',
+                            message: '后台已存在该模型！！！'
+                        });
+                        // this.form.model_name = ''
+                        // return
+                        this.form.model_name = ''
+                        return
+                    }
+                }
+                data = {"model_name": this.form.model_name}
+                // alert(JSON.stringify(data))
+                const {data: res} = await axios.post('/model/add_model', data)
+                const that = this
+                if (res.code == 1) {
+                    this.$alert('数据已添加完成', '', {
+                        confirmButtonText: '确定',
+                        callback: action => {
+                            that.dialogVisible = false
+                            this.get_model_list()
+                            this.form.model_name = ''
+                        }
+
+                    });
+                }
+            },
+        }
+    })
+</script>
+</html>
+
+

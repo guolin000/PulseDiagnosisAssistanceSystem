@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            background-color: #f1f1f1;
+            padding: 15px;
+        }
+
+        .el-form {
+            background-color: #fff;
+        }
+
+        .el-select, .el-input {
+            width: 500px;
+        }
+
+        .result_title {
+            padding: 18px 20px;
+            border-bottom: 1px solid #EBEEF5;
+            box-sizing: border-box;
+        }
+
+        .showResult {
+            height: 300px;
+            display: block;
+        }
+
+        .ResultTitle {
+            padding: 18px 20px 20px 0px;
+            box-sizing: border-box;
+            font-size: 18px;
+        }
+
+        .ResultShow {
+            /* box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1); */
+            height: 250px;
+            padding: 10px 20px;
+            margin-left: 100px;
+            margin-bottom: 50px;
+            border: 1px solid #DCDFE6;
+            overflow: scroll;
+        }
+
+        .el-button {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<el-card id="app">
+    <el-table
+            :data="tableData"
+            border
+            style="width: 100%">
+        <el-table-column
+                prop="id"
+                label="记录id"
+                width="50">
+        </el-table-column>
+        <el-table-column
+                prop="model_name"
+                label="模型名称"
+                width="200">
+        </el-table-column>
+        <el-table-column
+                prop="model_params"
+                label="模型参数">
+        </el-table-column>
+        <el-table-column
+                prop="model_train_result"
+                label="训练结果">
+        </el-table-column>
+        <el-table-column
+                prop="created_time"
+                label="创建时间"
+                width="150">
+        </el-table-column>
+        <el-table-column
+                prop="username"
+                label="创建用户"
+                width="150">
+        </el-table-column>
+        <el-table-column label="操作" width="200">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary"><a :href="'/model/model_train_log_downLoad?id='+scope.row.id"
+                                                         style="color:#fff">下载训练log</a></el-button>
+                <el-button
+                        size="mini"
+                        type="danger"
+                        @click="handleDelete(scope.row)">删除
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+</el-card>
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: function () {
+            return {
+                tableData: [],
+                dialogVisible: false,
+                form: {
+                    model_name: ''
+                }
+            }
+        },
+        mounted() {
+            this.get_model_train_result_list()
+        },
+        methods: {
+            async get_model_train_result_list() {
+                try {
+                    const {data: res} = await axios.get('/model/get_model_train_result_list')
+                    this.tableData = res
+                } catch (err) {
+                    console.log(err)
+                }
+            },
+            resetForm(formName) {
+                this.$refs[formName].resetFields();
+                this.$message.success("重置成功！");
+            },
+            handleDelete(row) {
+                console.log(row)
+                let that = this
+                this.$confirm('此操作将永久删除该文件, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.get('/model/delete_result', {params: {id: row.id}}).then(res => {
+                        console.log(res)
+                        if (res.data.code == 1) {
+                            that.$message({
+                                type: 'success',
+                                message: '删除成功!'
+                            });
+                            that.get_model_train_result_list()
+                        }
+                    })
+
+                }).catch(() => {
+                    that.$message({
+                        type: 'info',
+                        message: '已取消删除'
+                    });
+                });
+            }
+        }
+    })
+</script>
+</html>
+
+

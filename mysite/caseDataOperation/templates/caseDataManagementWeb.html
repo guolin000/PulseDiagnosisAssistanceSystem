@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!--这段HTML代码定义了页面的头部信息和一些样式，使得页面的元素可以按照特定的样式进行展示，并且具有一定的美化效果和布局。-->
+    <!--meta 指定了页面使用的字符编码，确保浏览器正确地显示页面中的文字。-->
+    <meta charset="UTF-8">
+    <!--link 标签引入了一些CSS文件，包括Element UI的默认样式文件和自定义的basic.css文件。-->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/static/css/basic.css">
+    <style>
+        /*标签内部定义了一些CSS样式，包括分页样式、结果展示区域样式、结果类型样式等，这些样式可以用于页面中的元素，实现美化效果和页面布局。*/
+        /*代码中还定义了一些HTML元素的样式，比如表格单元格的内边距、输入框和下拉框的宽度等。*/
+        .el-pagination {
+            /*el-分页*/
+            margin-top: 10px;
+        }
+
+        .ner_result {
+            /*ner_结果*/
+            border: 1px solid #DCDFE6;
+        }
+
+        .type_title {
+            /*类型_标题*/
+            padding: 10px;
+            border-bottom: 1px solid #DCDFE6;
+        }
+
+        .result {
+            /*结果*/
+            padding: 10px;
+        }
+
+        .left_box {
+            /*左_框*/
+        }
+
+        .right_box {
+            /*右_框*/
+            border-left: 1px solid #DCDFE6;
+        }
+
+        .result_title {
+            /*结果_标题*/
+            border: 1px solid #DCDFE6;
+            padding: 10px;
+            text-align: center;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .el-select, .el-input {
+            /*el-选择 el-输入*/
+            width: 100%;
+        }
+
+        .type_jie {
+            /*类型_解刨部位*/
+            background-color: red;
+            color: #fff
+        }
+
+        .type_shou {
+            /*类型_手术*/
+            background-color: #666;
+            color: #fff
+        }
+
+        .type_yao {
+            /*类型_药物*/
+            background-color: blue;
+            color: #fff
+        }
+
+        .type_du {
+            /*类型_独立症状*/
+            background-color: green;
+            color: #fff
+        }
+
+        .type_zheng {
+            /*类型_症状描述*/
+            background-color: orange;
+            color: #fff
+        }
+
+        .detail_box .el-dialog {
+            /*.细节框 .el-对话框*/
+            margin: 0px !important;
+        }
+
+        .el-table .el-table__cell {
+            /*el-表格，el-表格单元格*/
+            padding: 0px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div style="margin: 10px;text-align: right;"><a href="/annotationDataManagement/downLoad">
+        <el-button type="primary" @click="downLoad" icon="el-icon-bottom">下载所有已诊断的电子病历数据</el-button>
+    </a></div>
+    <!--  表格开始-->
+    <el-table :data="tableData" border>
+        <el-table-column prop="id" label="病历ID" width="80"></el-table-column>
+        <el-table-column prop="original_text" label="病历原文本" width="400"></el-table-column>
+        <el-table-column prop="create_date" label="创建时间"></el-table-column>
+        <el-table-column prop="username" label="创建用户"></el-table-column>
+        <el-table-column label="操作" width="200">
+            <template slot-scope="scope">
+                <el-button
+                        size="mini"
+                        @click="handleDetail(scope.row)">编辑
+                </el-button>
+                <el-button
+                        size="mini"
+                        type="danger"
+                        @click="handleDelete(scope.row)">删除
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <!--  表格结束-->
+    <!--  分页器开始-->
+    <el-pagination
+            @current-change="handleCurrentChange"
+            :current-page.sync="currentPage"
+            :page-size="pageSize"
+            layout="prev, pager, next, jumper"
+            :total="totalPage">
+    </el-pagination>
+    <!--  分页器结束-->
+    <!-- 详情弹框开始 -->
+    <el-dialog
+            :visible.sync="dialogVisible"
+            width="80%"
+            class="detail_box">
+        <el-row>
+            <el-col :span="24">
+                <div class="grid-content result_title">id<span v-text='current_record_id'></span>的中文电子病历命名实体识别结果详情</div>
+            </el-col>
+        </el-row>
+        <el-row class="ner_result">
+            <el-col :span="8" class="left_box">
+                <div class="grid-content bg-purple">
+                    <div class="type_title">
+                        <span class="type_jie">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 解剖部位
+                        <span class="type_shou">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 手术
+                        <span class="type_yao">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 药物
+                        <span class="type_du">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 独立症状
+                        <span class="type_zheng">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 症状描述
+                    </div>
+                    <el-popover
+                            placement="top"
+                            width="400"
+                            trigger="manual"
+                            v-model="popoverVisible">
+                        <el-table :data="entity_info">
+                            <el-table-column property="text" label="文本"></el-table-column>
+                            <el-table-column property="entity_start" label="开始位置"></el-table-column>
+                            <el-table-column property="entity_end" label="结束位置"></el-table-column>
+                        </el-table>
+                        <div style="text-align: right; margin: 0">
+                            <el-button size="mini" type="text" @click="popoverVisible = false">取消</el-button>
+                        </div>
+                        <div class="result" v-html="label_text" @mouseup="handleMouseSelect(original_text)"
+                             slot="reference"></div>
+                    </el-popover>
+                </div>
+            </el-col>
+            <el-col :span="16" class="right_box">
+                <div class="grid-content bg-purple-light">
+                    <el-table :data="tableData_entity" border stripe style="width: 100%;">
+                        <el-table-column prop="entity" label="实体名称">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.entity"
+                                          placeholder="实体名称"></el-input>
+                                <span v-else v-text="scope.row.entity"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体起始位置">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.pos_start"
+                                          placeholder="实体起始位置"></el-input>
+                                <span v-else v-text="scope.row.pos_start"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体结束位置">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.pos_end"
+                                          placeholder="实体结束位置"></el-input>
+                                <span v-else v-text="scope.row.pos_end"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体类型">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.category"
+                                          placeholder="实体类型"></el-input>
+                                <span v-else v-text="scope.row.category"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="操作">
+                            <template slot-scope="scope">
+                                <el-button v-if="scope.row.edit" type="text" size="medium"
+                                           @click="confirmAdd(scope.row)">
+                                    <i class="el-icon-check" aria-hidden="true"></i>
+                                </el-button>
+                                <div v-else>
+                                    <el-button type="text" size="medium" @click="editData(scope.row)">
+                                        <i class="el-icon-edit" aria-hidden="true"></i>
+                                    </el-button>
+                                    <el-button type="text" size="medium" @click="deleteData(scope.row,scope.$index)">
+                                        <i class="el-icon-delete" aria-hidden="true"></i>
+                                    </el-button>
+                                </div>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <el-button type="text" @click="addData">添加数据</el-button>
+                    <el-divider></el-divider>
+                    <el-button type="primary" @click="submitData">确认修改</el-button>
+                    <el-button @click="dialogVisible = false">取 消</el-button>
+                </div>
+            </el-col>
+        </el-row>
+        <span slot="footer" class="dialog-footer">
+    </span>
+    </el-dialog>
+
+    <!-- 详情弹框结束 -->
+</div>
+</body>
+<!-- 使用 Element UI 组件库之前先引入 Vue.js 库 -->
+<script src="/static/vue/vue.js"></script>
+<!-- 引入 JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: function () {
+            return {
+                tableData: [],
+                currentPage: 1,
+                pageSize: 5,
+                totalPage: 10,
+                dialogVisible: false,
+                tableData_entity: [],
+                label_text: "",
+                current_record_id: "",
+                popoverVisible: false,
+                entity_info: [],
+                original_text: ''
+
+            }
+        },
+        mounted() {
+            this.get_medical_record_list()
+        },
+        methods: {
+            async get_medical_record_list() {
+                try {
+                    const {data: res} = await axios.get('/annotationDataManagement/get_medical_record_list', {
+                        params: {
+                            "currentPage": this.currentPage,
+                            "pageSize": this.pageSize
+                        }
+                    })
+                    this.tableData = res.dataList
+                    this.totalPage = res.totals
+                } catch (err) {
+                    console.log(err)
+                }
+
+
+            },
+            handleCurrentChange(val) {
+                this.currentPage = val
+                this.get_medical_record_list()
+
+            },
+            async handleDetail(row) {
+                this.dialogVisible = true
+                this.current_record_id = row.id
+                const {data: res} = await axios.get('/annotationDataManagement/get_medical_record_Detail', {params: {id: row.id}})
+                console.log(res)
+                const original_text = res.original_text
+                this.original_text = original_text
+                let tableData_entity = res.typeData
+                for (let i in tableData_entity) {
+                    tableData_entity[i]["edit"] = false
+                }
+                this.tableData_entity = tableData_entity
+                let str = ""
+                let last_pos = 0;
+                for (let i = 0; i < tableData_entity.length; i++) {
+                    const pos_start = tableData_entity[i]["pos_start"]
+                    const pos_end = tableData_entity[i]["pos_end"]
+                    const category = tableData_entity[i]["category"]
+                    let beforeStr = original_text.substring(last_pos, pos_start)
+                    str = str + beforeStr
+                    const entity = original_text.substring(pos_start, pos_end)
+                    let label = ""
+                    if (category == "解剖部位") {
+                        label = "<b class='type_jie'>" + entity + "</b>"
+                    }
+                    if (category == "手术") {
+                        label = "<b class='type_shou'>" + entity + "</b>"
+                    }
+                    if (category == "药物") {
+                        label = "<b class='type_yao'>" + entity + "</b>"
+                    }
+                    if (category == "独立症状") {
+                        label = "<b class='type_du'>" + entity + "</b>"
+                    }
+                    if (category == "症状描述") {
+                        label = "<b class='type_zheng'>" + entity + "</b>"
+                    }
+                    str = str + label
+                    last_pos = pos_end
+                }
+                this.label_text = str + original_text.substring(last_pos)
+            },
+            handleDelete(row) {
+                console.log(row)
+                let that = this
+                this.$confirm('此操作将永久删除该文件, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.get('/annotationDataManagement/delete_medical_record_Detail', {params: {id: row.id}}).then(res => {
+                        console.log(res)
+                        if (res.data.code == 1) {
+                            that.$message({
+                                type: 'success',
+                                message: '删除成功!'
+                            });
+                            that.get_medical_record_list()
+                        }
+                    })
+
+                }).catch(() => {
+                    that.$message({
+                        type: 'info',
+                        message: '已取消删除'
+                    });
+                });
+            },
+            //添加
+            addData() {
+                this.tableData_entity.push({
+                    edit: true,
+                    entity: '',
+                    pos_start: '',
+                    pos_end: '',
+                    category: ''
+                });
+            },
+            //确认添加
+            confirmAdd(row) {
+                if (row.entity == "" || row.pos_start == "" || row.pos_end == "" || row.category == "") {
+                    this.$message.success("修改不能为空值！");
+                    row.edit = true;
+                } else {
+                    row.edit = false;
+                }
+            },
+            //修改
+            editData(row) {
+                row.edit = true;
+            },
+            //删除
+            deleteData(row, index) {
+                this.tableData_entity.splice(index, 1);
+            },
+            async submitData() {
+                //命名识别有改动
+                data = {"record_id": this.current_record_id, "entityData": this.tableData_entity}
+                // alert(JSON.stringify(data))
+                const {data: res} = await axios.post('/annotationDataManagement/updateData', data)
+                const that = this
+                if (res.code == 1) {
+                    // this.$message.success("数据已保存");
+                    this.$alert('数据已修改完成', '', {
+                        confirmButtonText: '确定',
+                        callback: action => {
+                            that.popoverVisible = false
+                            that.dialogVisible = false
+                        }
+                    });
+                }
+            },
+            async downLoad() {
+                // const {data: res} = await axios.get('/annotationDataManagement/downLoad')
+            },
+            // 鼠标选择的方法
+            handleMouseSelect(desc) {
+                // window.getSelection().toString()获取鼠标选定的文字
+                let text = window.getSelection().toString()
+                if (text !== '') {
+                    const index_arr = []
+                    // 颜色、背景可以自行更改
+                    let entity_start = desc.indexOf(text)
+                    let entity_end = entity_start + text.length
+                    if (entity_start1 = -1) {
+                        index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                    }
+                    while (entity_start != -1) {
+                        entity_start = desc.indexOf(text, entity_start + 1)
+                        entity_end = entity_start + text.length
+                        if (entity_start != -1) {
+                            index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                        }
+
+
+                    }
+                    this.popoverVisible = true
+                    this.entity_info = index_arr
+                }
+            }
+        }
+    })
+</script>
+</html>
+
+

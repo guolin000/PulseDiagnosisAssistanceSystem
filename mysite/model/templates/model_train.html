@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            background-color: #f1f1f1;
+            padding: 15px;
+        }
+
+        .el-form {
+            background-color: #fff;
+        }
+
+        .el-select, .el-input {
+            width: 500px;
+        }
+
+        .result_title {
+            padding: 18px 20px;
+            border-bottom: 1px solid #EBEEF5;
+            box-sizing: border-box;
+        }
+
+        .showResult {
+            height: 300px;
+            display: block;
+        }
+
+        .ResultTitle {
+            padding: 18px 20px 20px 0px;
+            box-sizing: border-box;
+            font-size: 20px;
+        }
+
+        .ResultShow {
+            /* box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1); */
+            height: 250px;
+            padding: 10px 20px;
+            margin-left: 100px;
+            margin-bottom: 50px;
+            border: 1px solid #DCDFE6;
+            overflow: scroll;
+        }
+
+        #form_box {
+            border-bottom: 1px dashed #66b1ff;
+        }
+
+        .last {
+            color: red
+        }
+    </style>
+</head>
+<body>
+<el-card id="app">
+    <div class='last'>最近一次模型训练记录</div>
+    <div class="ResultTitle">模型训练</div>
+    <el-form ref="form" :model="form" label-width="100px" id="form_box">
+        <el-form-item label="选择模型" prop="model">
+            <el-select placeholder="请选择" v-model="form.model">
+                <el-option label="DS" value="DS"></el-option>
+                <el-option label="DS-pseudo" value="DS-pseudo"></el-option>
+                <el-option label="TMSCH" value="TMSCH"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item label="epoch" prop="epoch">
+            <el-select placeholder="请选择" v-model="form.epoch">
+                <el-option label="3" value="3"></el-option>
+                <el-option label="10" value="10"></el-option>
+                <el-option label="30" value="30"></el-option>
+                <el-option label="50" value="50"></el-option>
+                <el-option label="100" value="100"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item label="batch_size" prop="batch_size">
+            <el-select placeholder="请选择" v-model="form.batch_size">
+                <el-option label="16" value="16"></el-option>
+                <el-option label="32" value="32"></el-option>
+                <el-option label="64" value="64"></el-option>
+                <el-option label="128" value="128"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item label="lr" prop="lr">
+            <el-select placeholder="请选择" v-model="form.lr">
+                <el-option label="0.001" value="0.001"></el-option>
+                <el-option label="0.005" value="0.005"></el-option>
+                <el-option label="0.010" value="0.010"></el-option>
+                <el-option label="0.015" value="0.015"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="onSubmit">开始训练</el-button>
+            <el-button @click="resetForm('form')">重置</el-button>
+        </el-form-item>
+    </el-form>
+    <div class="ResultTitle">训练和测试结果</div>
+    <div class="ResultShow" v-loading="loading" v-html="logtext" element-loading-text="模型正在训练...">
+    </div>
+</el-card>
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: function () {
+            return {
+                form: {
+                    batch_size: '128',
+                    epoch: '3',
+                    lr: '0.001',
+                    model: 'TMSCH'
+                },
+                loading: false,
+                logtext: '',
+                lastTag: false
+            }
+        },
+        mounted() {
+            this.getLastTrainLog()
+        },
+        methods: {
+            // 获取 最近一次模型训练记录
+            async getLastTrainLog() {
+                // 获取返回值
+                const {data: res} = await axios.get('/model/last_train_log')
+                if (res == '') {
+                    return
+                }
+                this.form.model = res["model_name"]  // 设置表单中的模型名称
+                this.logtext = res["logtext"]  // 设置日志文本
+
+                const model_params = res["model_params"].split(" ")  // 拆分模型参数
+                for (let item in model_params) {
+                    index = model_params[item].indexOf(":")
+                    name = model_params[item].slice(0, index)
+                    value = model_params[item].slice(index + 1)
+                    console.log(name + ' ' + value);
+
+                    // 根据参数名设置表单中对应的值
+                    if (name == 'batch_size') {
+                        this.form.batch_size = value  // 设置表单中的drop值
+                    }
+                    if (name == 'epoch') {
+                        this.form.epoch = value  // 设置表单中的epoch值
+                    }
+                    if (name == 'lr') {
+                        this.form.lr = value  // 设置表单中的lr值
+                    }
+                }
+            },
+
+            async onSubmit() {
+                this.modellog = ''
+                this.loading = true
+                this.logtext = ''
+                const dataForm = {
+                    "model": this.form.model,
+                    "epoch": this.form.epoch,
+                    "batch_size": this.form.batch_size,
+                    "lr": this.form.lr,
+                }
+                try {
+                    const {data: res} = await axios.post('/model/trainmodel', dataForm)
+                    if (res.code == 0) {
+                        this.$message.error(res.mgs)
+                        this.getLastTrainLog()
+                        this.loading = false
+                    }
+                    if (res.code == 1) {
+                        this.getLastTrainLog()
+                        this.$message.success(this.form.model + "已经训练完成！")
+                        this.loading = false
+                    }
+                } catch (error) {
+                    // 处理请求错误
+                    console.error(error)
+                    this.$message.error("请求出错，请重试！")
+                    this.loading = false
+                }
+            },
+
+            resetForm(formName) {
+                this.$refs[formName].resetFields();
+                this.$message.success("重置成功！");
+            },
+        }
+    })
+</script>
+</html>
+
+

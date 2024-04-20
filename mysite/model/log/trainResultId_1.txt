@@ -1,0 +1,147 @@
+模型：TMSCH
+参数：epoch:100 batch_size:128  lr:0.001
+Epoch: 0/100
+     Instance: 1500; Time: 125.04s; loss: 19900.7344; acc: 73934/79736=0.9272
+     Instance: 3000; Time: 130.14s; loss: 7156.8696; acc: 155144/163462=0.9491
+     Instance: 3251; Time: 21.10s; loss: 1124.5487; acc: 168524/177237=0.9508
+Epoch: 0 training finished. Time: 276.27s, speed: 11.77st/s,  total loss: tensor(28182.1582, device='cuda:0')
+Dev: time: 25.93s, speed: 13.82st/s; acc: 0.8754, p: 0.8009, r: 0.8789, f: 0.8898
+Exceed previous best f score:-1
+Test: time: 34.56s, speed: 13.67st/s; acc: 0.8821, p: 0.8001, r: 0.8913, f: 0.8957
+Best dev score: p:0.9009497964721845, r:0.8788881535407015, f:0.889782244556114
+Test score: p:0.9001416430594901, r:0.8913043478260869, f:0.8957011980267794
+Epoch: 1/100
+     Instance: 1500; Time: 127.40s; loss: 4852.0669; acc: 79435/81205=0.9782
+     Instance: 3000; Time: 130.50s; loss: 4569.7373; acc: 159861/163467=0.9779
+     Instance: 3251; Time: 22.08s; loss: 692.2582; acc: 173307/177237=0.9778
+Epoch: 1 training finished. Time: 279.99s, speed: 11.61st/s,  total loss: tensor(10114.0674, device='cuda:0')
+Dev: time: 26.83s, speed: 13.35st/s; acc: 0.8769, p: 0.8124, r: 0.7961, f: 0.8042
+Exceed previous best f score:0.8746238716148446
+Test: time: 35.18s, speed: 13.35st/s; acc: 0.8877, p: 0.8339, r: 0.8313, f: 0.8326
+Best dev score: p:0.9123989218328841, r:0.8960953011250827, f:0.9041736227045075
+Test score: p:0.9338959212376934, r:0.9312762973352033, f:0.9325842696629213
+Epoch: 2/100
+     Instance: 1500; Time: 128.65s; loss: 3457.4329; acc: 79489/81023=0.9811
+     Instance: 3000; Time: 127.94s; loss: 3817.3750; acc: 160091/163320=0.9802
+     Instance: 3251; Time: 22.48s; loss: 585.6695; acc: 173730/177237=0.9802
+Epoch: 2 training finished. Time: 279.07s, speed: 11.65st/s,  total loss: tensor(7860.4751, device='cuda:0')
+Dev: time: 26.25s, speed: 13.66st/s; acc: 0.8801, p: 0.9044, r: 0.9021, f: 0.9032
+Test: time: 31.70s, speed: 13.58st/s; acc: 0.8871, p: 0.9240, r: 0.9292, f: 0.9266
+Best dev score: p:0.9123989218328841, r:0.8960953011250827, f:0.9041736227045075
+Test score: p:0.9338959212376934, r:0.9312762973352033, f:0.9325842696629213
+Epoch: 3/100
+     Instance: 1500; Time: 126.76s; loss: 2953.4790; acc: 79416/80872=0.9820
+     Instance: 3000; Time: 125.32s; loss: 2663.0652; acc: 159960/162777=0.9827
+     Instance: 3251; Time: 22.61s; loss: 368.6874; acc: 174209/177237=0.9829
+Epoch: 3 training finished. Time: 274.69s, speed: 11.83st/s,  total loss: tensor(5985.2324, device='cuda:0')
+Dev: time: 26.29s, speed: 13.63st/s; acc: 0.8815, p: 0.9289, r: 0.9252, f: 0.9271
+Exceed previous best f score:0.9041736227045075
+Test: time: 35.32s, speed: 13.29st/s; acc: 0.8876, p: 0.9356, r: 0.9376, f: 0.9366
+Best dev score: p:0.9289036544850499, r:0.9252150893448048, f:0.9270557029177718
+Test score: p:0.9356193142057383, r:0.9375876577840112, f:0.9366024518388792
+Epoch: 4/100
+     Instance: 1500; Time: 126.21s; loss: 2482.1909; acc: 80585/81876=0.9842
+     Instance: 3000; Time: 129.66s; loss: 2503.9927; acc: 160990/163565=0.9843
+     Instance: 3251; Time: 23.11s; loss: 349.8869; acc: 174489/177237=0.9845
+Epoch: 4 training finished. Time: 278.98s, speed: 11.65st/s,  total loss: tensor(5336.0693, device='cuda:0')
+Dev: time: 26.22s, speed: 13.67st/s; acc: 0.8778, p: 0.9111, r: 0.9226, f: 0.9168
+Test: time: 31.98s, speed: 13.46st/s; acc: 0.8861, p: 0.9190, r: 0.9390, f: 0.9289
+Best dev score: p:0.9289036544850499, r:0.9252150893448048, f:0.9270557029177718
+Test score: p:0.9356193142057383, r:0.9375876577840112, f:0.9366024518388792
+Epoch: 5/100
+     Instance: 1500; Time: 129.19s; loss: 1802.3478; acc: 80611/81564=0.9883
+     Instance: 3000; Time: 125.81s; loss: 2293.6826; acc: 160604/162856=0.9862
+     Instance: 3251; Time: 21.86s; loss: 384.4247; acc: 174772/177237=0.9861
+Epoch: 5 training finished. Time: 276.86s, speed: 11.74st/s,  total loss: tensor(4480.4561, device='cuda:0')
+Dev: time: 25.91s, speed: 13.83st/s; acc: 0.9821, p: 0.9307, r: 0.9246, f: 0.9276
+Exceed previous best f score:0.9270557029177718
+Test: time: 35.08s, speed: 13.42st/s; acc: 0.9888, p: 0.9438, r: 0.9418, f: 0.9428
+Best dev score: p:0.9307128580946036, r:0.9245532759761748, f:0.9276228419654715
+Test score: p:0.94378074490513, r:0.9417952314165497, f:0.9427869427869429
+Epoch: 6/100
+     Instance: 1500; Time: 126.60s; loss: 1906.7993; acc: 80824/81860=0.9873
+     Instance: 3000; Time: 127.61s; loss: 1768.5039; acc: 161412/163430=0.9877
+     Instance: 3251; Time: 21.21s; loss: 363.9709; acc: 174995/177237=0.9874
+Epoch: 6 training finished. Time: 275.43s, speed: 11.80st/s,  total loss: tensor(4039.2720, device='cuda:0')
+Dev: time: 25.98s, speed: 13.80st/s; acc: 0.9824, p: 0.9432, r: 0.9226, f: 0.9328
+Exceed previous best f score:0.9276228419654715
+Test: time: 34.70s, speed: 13.56st/s; acc: 0.9886, p: 0.9429, r: 0.9383, f: 0.9406
+Best dev score: p:0.9431664411366711, r:0.9225678358702846, f:0.9327534292405486
+Test score: p:0.9429175475687104, r:0.938288920056101, f:0.940597539543058
+Epoch: 7/100
+     Instance: 1500; Time: 127.82s; loss: 1600.1334; acc: 82053/83007=0.9885
+     Instance: 3000; Time: 127.00s; loss: 1718.9447; acc: 161869/163857=0.9879
+     Instance: 3251; Time: 20.68s; loss: 263.2070; acc: 175085/177237=0.9879
+Epoch: 7 training finished. Time: 275.50s, speed: 11.80st/s,  total loss: tensor(3582.2847, device='cuda:0')
+Dev: time: 26.54s, speed: 13.50st/s; acc: 0.9838, p: 0.9440, r: 0.9265, f: 0.9352
+Exceed previous best f score:0.9327534292405486
+Test: time: 34.78s, speed: 13.54st/s; acc: 0.9871, p: 0.9469, r: 0.9376, f: 0.9422
+Best dev score: p:0.9440323668240054, r:0.9265387160820648, f:0.9352037408149633
+Test score: p:0.9468838526912181, r:0.9375876577840112, f:0.9422128259337561
+Epoch: 8/100
+     Instance: 1500; Time: 123.88s; loss: 1510.2837; acc: 79839/80720=0.9891
+     Instance: 3000; Time: 130.85s; loss: 1613.0677; acc: 162283/164191=0.9884
+     Instance: 3251; Time: 20.36s; loss: 197.3613; acc: 175201/177237=0.9885
+Epoch: 8 training finished. Time: 275.09s, speed: 11.82st/s,  total loss: tensor(3320.7126, device='cuda:0')
+Dev: time: 26.26s, speed: 13.64st/s; acc: 0.9830, p: 0.9380, r: 0.9206, f: 0.9292
+Test: time: 32.17s, speed: 13.37st/s; acc: 0.9882, p: 0.9459, r: 0.9432, f: 0.9445
+Best dev score: p:0.9440323668240054, r:0.9265387160820648, f:0.9352037408149633
+Test score: p:0.9468838526912181, r:0.9375876577840112, f:0.9422128259337561
+Epoch: 9/100
+     Instance: 1500; Time: 130.95s; loss: 1405.4460; acc: 81319/82152=0.9899
+     Instance: 3000; Time: 127.17s; loss: 1377.7704; acc: 161416/163156=0.9893
+     Instance: 3251; Time: 19.62s; loss: 251.7698; acc: 175338/177237=0.9893
+Epoch: 9 training finished. Time: 277.74s, speed: 11.71st/s,  total loss: tensor(3034.9868, device='cuda:0')
+Dev: time: 25.74s, speed: 13.92st/s; acc: 0.9833, p: 0.9305, r: 0.9219, f: 0.9262
+Test: time: 31.36s, speed: 13.72st/s; acc: 0.9884, p: 0.9411, r: 0.9418, f: 0.9415
+Best dev score: p:0.9440323668240054, r:0.9265387160820648, f:0.9352037408149633
+Test score: p:0.9468838526912181, r:0.9375876577840112, f:0.9422128259337561
+Epoch: 10/100
+     Instance: 1500; Time: 128.25s; loss: 1295.5049; acc: 82108/82953=0.9898
+     Instance: 3000; Time: 129.07s; loss: 1322.8617; acc: 162703/164417=0.9896
+     Instance: 3251; Time: 20.76s; loss: 198.8513; acc: 175418/177237=0.9897
+Epoch: 10 training finished. Time: 278.08s, speed: 11.69st/s,  total loss: tensor(2817.2173, device='cuda:0')
+Dev: time: 25.99s, speed: 13.78st/s; acc: 0.9870, p: 0.9536, r: 0.9385, f: 0.9460
+Exceed previous best f score:0.9352037408149633
+Test: time: 34.46s, speed: 13.55st/s; acc: 0.9897, p: 0.9548, r: 0.9488, f: 0.9518
+Best dev score: p:0.9535978480161399, r:0.9384513567174056, f:0.9459639759839893
+Test score: p:0.954834156669019, r:0.9488078541374474, f:0.9518114667604642
+Epoch: 11/100
+     Instance: 1500; Time: 132.67s; loss: 1234.1473; acc: 84038/84775=0.9913
+     Instance: 3000; Time: 123.39s; loss: 1235.2240; acc: 162603/164204=0.9902
+     Instance: 3251; Time: 20.77s; loss: 181.9886; acc: 175537/177237=0.9904
+Epoch: 11 training finished. Time: 276.84s, speed: 11.74st/s,  total loss: tensor(2651.3591, device='cuda:0')
+Dev: time: 26.08s, speed: 13.74st/s; acc: 0.9859, p: 0.9440, r: 0.9365, f: 0.9402
+Test: time: 31.76s, speed: 13.56st/s; acc: 0.9884, p: 0.9459, r: 0.9432, f: 0.9445
+Best dev score: p:0.9535978480161399, r:0.9384513567174056, f:0.9459639759839893
+Test score: p:0.954834156669019, r:0.9488078541374474, f:0.9518114667604642
+Epoch: 12/100
+     Instance: 1500; Time: 127.16s; loss: 1104.1979; acc: 80611/81291=0.9916
+     Instance: 3000; Time: 127.19s; loss: 1105.5479; acc: 161097/162489=0.9914
+     Instance: 3251; Time: 22.13s; loss: 224.0612; acc: 175724/177237=0.9915
+Epoch: 12 training finished. Time: 276.48s, speed: 11.76st/s,  total loss: tensor(2433.8062, device='cuda:0')
+Dev: time: 25.90s, speed: 13.84st/s; acc: 0.9855, p: 0.9445, r: 0.9345, f: 0.9395
+Test: time: 31.64s, speed: 13.60st/s; acc: 0.9892, p: 0.9460, r: 0.9453, f: 0.9456
+Best dev score: p:0.9535978480161399, r:0.9384513567174056, f:0.9459639759839893
+Test score: p:0.954834156669019, r:0.9488078541374474, f:0.9518114667604642
+Epoch: 13/100
+     Instance: 1500; Time: 127.06s; loss: 1001.9405; acc: 81583/82187=0.9927
+     Instance: 3000; Time: 127.66s; loss: 1006.1187; acc: 161445/162652=0.9926
+     Instance: 3251; Time: 22.23s; loss: 270.0420; acc: 175871/177237=0.9923
+Epoch: 13 training finished. Time: 276.95s, speed: 11.74st/s,  total loss: tensor(2278.1006, device='cuda:0')
+Dev: time: 25.90s, speed: 13.83st/s; acc: 0.9856, p: 0.9490, r: 0.9358, f: 0.9424
+Test: time: 31.11s, speed: 13.83st/s; acc: 0.9880, p: 0.9451, r: 0.9418, f: 0.9434
+Best dev score: p:0.9535978480161399, r:0.9384513567174056, f:0.9459639759839893
+Test score: p:0.954834156669019, r:0.9488078541374474, f:0.9518114667604642
+Epoch: 14/100
+     Instance: 1500; Time: 128.30s; loss: 961.7057; acc: 80633/81203=0.9930
+     Instance: 3000; Time: 127.67s; loss: 934.5051; acc: 161792/162926=0.9930
+     Instance: 3251; Time: 22.50s; loss: 195.9536; acc: 175983/177237=0.9929
+Epoch: 14 training finished. Time: 278.47s, speed: 11.67st/s,  total loss: tensor(2092.1646, device='cuda:0')
+Dev: time: 25.77s, speed: 13.90st/s; acc: 0.9868, p: 0.9427, r: 0.9365, f: 0.9396
+Test: time: 31.26s, speed: 13.77st/s; acc: 0.9889, p: 0.9466, r: 0.9446, f: 0.9456
+Best dev score: p:0.9535978480161399, r:0.9384513567174056, f:0.9459639759839893
+Test score: p:0.954834156669019, r:0.9488078541374474, f:0.9518114667604642
+Epoch: 15/100
+``````
+

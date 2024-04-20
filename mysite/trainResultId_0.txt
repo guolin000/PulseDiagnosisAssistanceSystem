@@ -1,0 +1,11 @@
+Epoch: 0/1
+     Instance: 1500; Time: 125.77s; loss: 20163.1133; acc: 74315/80148=0.9272
+     Instance: 3000; Time: 128.02s; loss: 7281.2900; acc: 155047/163368=0.9491
+     Instance: 3251; Time: 21.12s; loss: 925.5284; acc: 168581/177237=0.9512
+Epoch: 0training finished. Time: 274.91s, speed: 11.83st/s,  total loss: tensor(28369.9121, device='cuda:0')
+Dev: time: 26.20s, speed: 13.67st/s; acc: 0.9723, p: 0.8738, r: 0.8756, f: 0.8747
+Exceed previous best f score:-1
+Test: time: 34.77s, speed: 13.68st/s; acc: 0.9805, p:0.8830, r: 0.8836, f: 0.8833
+Best dev score: p:0.8738441215323646, r:0.8755790866975512, f:0.8747107438016529
+Test score: p:0.8829712683952348, r:0.8835904628330996, f:0.8832807570977917
+

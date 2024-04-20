@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<!--中医证型诊断界面-->
+<html>
+<head>
+    <meta charset="UTF-8">
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body {
+            background-color: #f1f1f1;
+            padding: 15px;
+        }
+
+        .el-form {
+            background-color: #fff;
+        }
+
+        .el-select, .el-input {
+            width: 500px;
+        }
+
+        textarea {
+            height: 200px;
+            font-size: 16px !important;
+        }
+
+        .ner_result {
+            border: 1px solid #DCDFE6;
+        }
+
+        .type_title {
+            padding: 10px;
+            border-bottom: 1px solid #DCDFE6;
+        }
+
+        .result {
+            padding: 10px;
+        }
+
+        .left_box {
+        }
+
+        .right_box {
+            border-left: 1px solid #DCDFE6;
+        }
+
+        .result_title {
+            border: 1px solid #DCDFE6;
+            padding: 10px;
+            text-align: center;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .el-select, .el-input {
+            width: 100%;
+        }
+
+        .type_jie {
+            background-color: red;
+            color: #fff
+        }
+
+        .type_shou {
+            background-color: #666;
+            color: #fff
+        }
+
+        .type_yao {
+            background-color: blue;
+            color: #fff
+        }
+
+        .type_du {
+            background-color: green;
+            color: #fff
+        }
+
+        .type_zheng {
+            background-color: orange;
+            color: #fff
+        }
+
+        .ResultTitle {
+            text-align: center;
+            font-weight: 600;
+            font-size: 20px;
+            height: 40px;
+        }
+
+        .el-table .el-table__cell {
+            padding: 0px;
+        }
+    </style>
+</head>
+<body>
+<el-card id="app">
+    <div class="ResultTitle">中医脉诊预测</div>
+    <el-form ref="form" :model="form" label-width="100px" id="form_box">
+        <!--      <el-form-item label="输入文本数据" prop="desc">-->
+        <!--        <el-input type="textarea" v-model="form.desc" ></el-input>-->
+        <!--      </el-form-item>-->
+        <el-form-item label="选择病例" prop="model" v-loading="modelloading">
+            <el-select placeholder="请选择" v-model="form.model_id" @change="selectModel">
+                <el-option label="5261942" value="TMSCH"></el-option>
+                <!--          <el-option :label="item.model_name" :value="item.id" v-for="item in modelData"></el-option>-->
+            </el-select>
+        </el-form-item>
+        <el-form-item label="选择模型" prop="model" v-loading="modelloading">
+            <el-select placeholder="请选择" v-model="form.model_id" @change="selectModel">
+                <el-option label="DS" value="SLRBC"></el-option>
+                <el-option label="DS-pseudo" value="SoftLexicon-BERT"></el-option>
+                <el-option label="TMSCH" value="BiLSTM-CRF"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="get_ner_result" :disabled='disableTag'>开始预测</el-button>
+        </el-form-item>
+    </el-form>
+    <div class="ResultTitle">证型预测结果</div>
+    <el-form ref="form" :model="form" label-width="100px" id="form_box">
+
+
+        <el-form-item>
+            <div style="display: flex;width: 100%">
+                <div id="mainA" style="width: 100%;height: 400px"></div>
+            </div>
+
+        </el-form-item>
+
+
+        <el-form-item>
+            <el-button type="primary" @click="get_ner_result" :disabled='disableTag'>校正结果</el-button>
+        </el-form-item>
+    </el-form>
+    <!--    <el-row class="ner_result" v-if="show_result" v-loading="">-->
+    <!--      <el-col :span="8" class="left_box">-->
+    <!--        <div class="grid-content bg-purple">-->
+    <!--           <div class="type_title">-->
+    <!--            <span class="type_jie">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 解剖部位-->
+    <!--            <span class="type_shou">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 手术-->
+    <!--            <span class="type_yao">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 药物-->
+    <!--            <span class="type_du">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 独立症状-->
+    <!--            <span class="type_zheng">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 症状描述-->
+    <!--            </div>-->
+    <!--            <el-popover-->
+    <!--                placement="top"-->
+    <!--                width="400"-->
+    <!--                trigger="manual"-->
+    <!--                v-model="popoverVisible">-->
+    <!--                <el-table :data="entity_info">-->
+    <!--                  <el-table-column  property="text" label="文本"></el-table-column>-->
+    <!--                  <el-table-column  property="entity_start" label="开始位置"></el-table-column>-->
+    <!--                  <el-table-column  property="entity_end" label="结束位置"></el-table-column>-->
+    <!--                </el-table>-->
+    <!--              <div style="text-align: right; margin: 0">-->
+    <!--                <el-button size="mini" type="text" @click="popoverVisible = false">取消</el-button>-->
+    <!--              </div>-->
+    <!--                <div class="result" v-html="label_text" @mouseup="handleMouseSelect(form.desc)" slot="reference"></div>-->
+    <!--            </el-popover>-->
+    <!--        </div>-->
+    <!--      </el-col>-->
+    <!--      <el-col :span="16" class="right_box">-->
+    <!--        <div class="grid-content bg-purple-light">-->
+    <!--           <el-table :data="tableData" border stripe style="width: 100%;">-->
+    <!--        <el-table-column prop="entity" label="实体名称">-->
+    <!--          <template slot-scope="scope">-->
+    <!--            <el-input v-if="scope.row.edit" v-model="scope.row.entity" placeholder="实体名称"></el-input>-->
+    <!--            <span v-else v-text="scope.row.entity"></span>-->
+    <!--          </template>-->
+    <!--        </el-table-column>-->
+    <!--        <el-table-column prop="entity" label="实体起始位置">-->
+    <!--          <template slot-scope="scope">-->
+    <!--            <el-input v-if="scope.row.edit" v-model="scope.row.pos_start" placeholder="实体起始位置"></el-input>-->
+    <!--            <span v-else v-text="scope.row.pos_start"></span>-->
+    <!--          </template>-->
+    <!--        </el-table-column>-->
+    <!--        <el-table-column prop="entity" label="实体结束位置">-->
+    <!--          <template slot-scope="scope">-->
+    <!--            <el-input v-if="scope.row.edit" v-model="scope.row.pos_end" placeholder="实体结束位置"></el-input>-->
+    <!--            <span v-else v-text="scope.row.pos_end"></span>-->
+    <!--          </template>-->
+    <!--        </el-table-column>-->
+    <!--        <el-table-column prop="entity" label="实体类型">-->
+    <!--          <template slot-scope="scope">-->
+    <!--            <el-input v-if="scope.row.edit" v-model="scope.row.category" placeholder="实体类型"></el-input>-->
+    <!--            <span v-else v-text="scope.row.category"></span>-->
+    <!--          </template>-->
+    <!--        </el-table-column>    -->
+    <!--        <el-table-column label="操作">-->
+    <!--          <template slot-scope="scope">-->
+    <!--            <el-button v-if="scope.row.edit" type="text" size="medium" @click="confirmAdd(scope.row)">-->
+    <!--              <i class="el-icon-check" aria-hidden="true"></i>-->
+    <!--            </el-button>-->
+    <!--            <div v-else>-->
+    <!--              <el-button type="text" size="medium" @click="editData(scope.row)">-->
+    <!--                <i class="el-icon-edit" aria-hidden="true"></i>-->
+    <!--              </el-button>-->
+    <!--              <el-button type="text" size="medium" @click="deleteData(scope.row,scope.$index)">-->
+    <!--                <i class="el-icon-delete" aria-hidden="true"></i>-->
+    <!--              </el-button>-->
+    <!--            </div>-->
+    <!--          </template>-->
+    <!--        </el-table-column>-->
+    <!--      </el-table>-->
+    <!--      <el-button type="text" @click="addData">添加数据</el-button>-->
+    <!--      <el-divider></el-divider>-->
+    <!--      <el-button @click="submitData">提交 </el-button>-->
+    <!--        </div>-->
+    <!--      </el-col>-->
+    <!--    </el-row>-->
+
+</el-card>
+
+
+</body>
+<!-- import Vue before Element -->
+<script src="/static/vue/vue.js"></script>
+<!-- import JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script src="/static/echarts/echarts.min.js"></script>
+
+<script>
+    // new Vue({
+    //         el: '#app',
+    //         data: {
+    //           selectedCategory: 0,
+    //           categories: ['Search Engine', 'Direct', 'Email', 'Union Ads', 'Video Ads'],
+    //           data: [
+    //             { value: 1048, name: 'Search Engine' },
+    //             { value: 735, name: 'Direct' },
+    //             { value: 580, name: 'Email' },
+    //             { value: 484, name: 'Union Ads' },
+    //             { value: 300, name: 'Video Ads' }
+    //           ]
+    //         },
+    //         methods: {
+    //           updateChart() {
+    //             const chart = echarts.init(this.$refs.chart);
+    //             const option = {
+    //               tooltip: {
+    //                 trigger: 'item'
+    //               },
+    //               legend: {
+    //                 orient: 'vertical',
+    //                 left: 'left'
+    //               },
+    //               series: [
+    //                 {
+    //                   name: 'Access From',
+    //                   type: 'pie',
+    //                   radius: '50%',
+    //                   data: this.data[this.selectedCategory],
+    //                   emphasis: {
+    //                     itemStyle: {
+    //                       shadowBlur: 10,
+    //                       shadowOffsetX: 0,
+    //                       shadowColor: 'rgba(0, 0, 0, 0.5)'
+    //                     }
+    //                   }
+    //                 }
+    //               ]
+    //             };
+    //             chart.setOption(option);
+    //           }
+    //         },
+    //         mounted() {
+    //           this.updateChart();
+    //         }
+    //       });
+
+    new Vue({
+        el: '#app',
+        data: function () {
+            // return {
+            //   form: {
+            //     desc: '',
+            //     model_id: '',
+            //   },
+            //   tableData: [],
+            //   label_text:"",
+            //   show_result:false,
+            //   popoverVisible:false,
+            //   entity_info:[],
+            //   loading:true,
+            //   disableTag:true,
+            //   modelloading:false,
+            //   modelData:[]
+            // }
+            return {
+                form: {
+                    case: '',
+                },
+                showChart: false,
+            };
+        },
+        mounted() {
+            this.getStatisticsData();
+            this.cc();
+            // this.get_model_list()
+        },
+        methods: {
+
+            cc() {
+                // var echarts = require('echarts');
+                var chartDom = document.getElementById('mainA');
+                var myChart = echarts.init(chartDom);
+                var option = {
+                    legend: {
+                        top: 'bottom'
+                    },
+                    toolbox: {
+                        show: true,
+                        feature: {
+                            mark: {show: true},
+                            dataView: {show: true, readOnly: false},
+                            restore: {show: true},
+                            saveAsImage: {show: true}
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Nightingale Chart',
+                            type: 'pie',
+                            radius: [50, 150],
+                            center: ['50%', '50%'],
+                            roseType: 'area',
+                            itemStyle: {
+                                borderRadius: 8
+                            },
+                            label: {
+                                // show: false,
+                                // position: 'center',
+                                formatter: '{b} ({d}%)', // show both name and percentage
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal',
+
+                                    // position: 'center',
+                                    formatter: '{b} ({d}%)', // show both name and percentage
+                                    textStyle: {
+                                        textBorderColor: '#fff', // add white stroke to the label text
+                                        textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                    }
+                                }
+                            },
+                            data: [
+                                {value: 40, name: '阴阳两虚证'},
+                                {value: 38, name: '阴虚阳亢证'},
+                                {value: 32, name: '痰湿壅盛证'},
+                                {value: 30, name: '肝火亢盛证'},
+                                {value: 28, name: '不确定性'},
+
+                            ]
+                        }
+                    ]
+                };
+
+                option && myChart.setOption(option);
+            },
+            updateChart(data) {
+                const chart = echarts.init(this.$refs.chart);
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                    },
+                    legend: {
+                        orient: 'vertical',
+                        left: 'left',
+                    },
+                    series: [
+                        {
+                            name: 'Access From',
+                            type: 'pie',
+                            radius: '50%',
+                            data: data,
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)',
+                                },
+                            },
+                        },
+                    ],
+                };
+                chart.setOption(option);
+                this.showChart = true;
+            },
+
+            // //获取可用使用的模型列表
+            // async get_model_list(){
+            //   const {data: res} = await axios.get('/nerweb/get_model_list')
+            //   this.modelData = res
+            // },
+            // //加载模型
+            // async selectModel(){
+            //   this.modelloading = true
+            //   const {data: res} = await axios.get('/nerweb/load_model',{params:{"modelname":this.form.model_id}})
+            //   this.modelloading = false
+            //   this.$message.success("模型加载成功！")
+            //   this.disableTag = false
+            // },
+            //添加
+            addData() {
+                this.tableData.push({
+                    edit: true,
+                    entity: '',
+                    pos_start: '',
+                    pos_end: '',
+                    category: ''
+                });
+            },
+            //确认添加
+            confirmAdd(row) {
+                if (row.entity == "" || row.pos_start == "" || row.pos_end == "" || row.category == "") {
+                    this.$message.success("修改不能为空值！");
+                    row.edit = true;
+                } else {
+                    row.edit = false;
+                }
+            },
+            //修改
+            editData(row) {
+                row.edit = true;
+            },
+            //删除
+            deleteData(row, index) {
+                this.tableData.splice(index, 1);
+            },
+            async submitData() {
+                data = {"original_text": this.form.desc, "entityData": this.tableData}
+                // alert(JSON.stringify(data))
+                const {data: res} = await axios.post('/nerweb/submitData', data)
+                const that = this
+                if (res.code == 1) {
+                    // this.$message.success("数据已保存");
+                    this.$alert('数据已保存', '', {
+                        confirmButtonText: '确定',
+                        callback: action => {
+                            //todo跳转
+                            that.tableData = []
+                            that.original_text = ""
+                            that.label_text = ""
+                            that.form.desc = ""
+                            that.popoverVisible = false
+                            that.show_result = false
+                        }
+                    });
+                }
+            },
+            async getStatisticsData() {
+                //本周标记的实体与系统实体总数量的比例，渲染饼图(
+                var myChart1 = document.querySelector("#myChart1");
+                var myChart1 = echarts.init(myChart1);
+                var option1 = {
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        top: '5%',
+                        left: 'left',
+                        textStyle: {
+                            color: '#fff' // set the color of the legend label to white
+                        }
+                    },
+                    series: [
+                        {
+                            data: [
+                                {value: 1855, name: '阴阳两虚证'},
+                                {value: 766, name: '阴虚阳亢证'},
+                                {value: 599, name: '痰湿壅盛证'},
+                                {value: 684, name: '肝火亢盛证'},
+                                {value: 500, name: '尚未诊断'}
+                            ],
+                            name: '系统总体',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 10,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: false,
+                                position: 'center',
+                                formatter: '{b} ({d}%)',
+                                // textStyle: {
+                                //   color: '#fff' // set the font color to white
+                                //   }
+                                textStyle: {
+                                    textBorderColor: '#fff', // add white stroke to the label text
+                                    textBorderWidth: 2 // set the thickness of the white stroke to 2 pixels
+                                }
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 30,
+                                    fontWeight: 'normal',
+                                    //   textStyle: {
+                                    // color: '#fff' // set the font color to white
+                                    // }
+                                }
+                            },
+                            labelLine: {
+                                show: false
+                            }
+                        }
+                    ]
+                };
+                option1 && myChart1.setOption(option1);
+            },
+            //点击开始模型识别获取实体结数据
+            async get_ner_result() {
+                this.show_result = true
+                this.disableTag = true
+                this.label_text = ''
+                this.loading = true
+                this.tableData = []
+                const {data: res} = await axios.post('/nerweb/get_ner_result', {
+                    'text': this.form.desc,
+                    'model': this.form.model
+                })
+                this.loading = false
+                this.disableTag = false
+                const original_text = res.original_text
+                let typeData = res.typeData
+                for (let i in typeData) {
+                    typeData[i]["edit"] = false
+                }
+                this.tableData = typeData
+                let str = ""
+                let last_pos = 0;
+                for (let i = 0; i < typeData.length; i++) {
+                    const pos_start = typeData[i]["pos_start"]
+                    const pos_end = typeData[i]["pos_end"]
+                    const category = typeData[i]["category"]
+                    let beforeStr = original_text.substring(last_pos, pos_start)
+                    str = str + beforeStr
+                    const entity = original_text.substring(pos_start, pos_end)
+                    let label = ""
+                    if (category == "解剖部位") {
+                        label = "<b class='type_jie'>" + entity + "</b>"
+                    }
+                    if (category == "手术") {
+                        label = "<b class='type_shou'>" + entity + "</b>"
+                    }
+                    if (category == "药物") {
+                        label = "<b class='type_yao'>" + entity + "</b>"
+                    }
+                    if (category == "独立症状") {
+                        label = "<b class='type_du'>" + entity + "</b>"
+                    }
+                    if (category == "症状描述") {
+                        label = "<b class='type_zheng'>" + entity + "</b>"
+                    }
+                    str = str + label
+                    last_pos = pos_end
+                }
+                this.label_text = str + original_text.substring(last_pos)
+            },
+            // 鼠标选择的方法
+            handleMouseSelect(desc) {
+                // window.getSelection().toString()获取鼠标选定的文字
+                let text = window.getSelection().toString()
+                if (text !== '') {
+                    const index_arr = []
+                    // 颜色、背景可以自行更改
+                    let entity_start = desc.indexOf(text)
+                    let entity_end = entity_start + text.length
+                    if (entity_start1 = -1) {
+                        index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                    }
+                    while (entity_start != -1) {
+                        entity_start = desc.indexOf(text, entity_start + 1)
+                        entity_end = entity_start + text.length
+                        if (entity_start != -1) {
+                            index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                        }
+
+
+                    }
+                    this.popoverVisible = true
+                    console.log(index_arr)
+                    this.entity_info = index_arr
+                }
+            }
+        }
+    })
+</script>
+</html>
+
+

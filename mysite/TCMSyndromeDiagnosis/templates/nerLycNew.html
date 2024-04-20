@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Diagnosis Tool</title>
+    <!-- import ECharts library -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+        <!-- import CSS -->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+        <style>
+    body{
+      background-color: #f1f1f1;
+      padding:15px;
+    }
+    .el-form{
+      background-color:#fff;
+    }
+    .el-select,.el-input{
+      width:500px;
+    }
+    textarea{
+      height:200px;
+      font-size:16px !important;
+    }
+    .ner_result{
+       border:1px solid #DCDFE6;
+    }
+    .type_title{
+      padding:10px;
+      border-bottom:1px solid #DCDFE6;
+    }
+    .result{
+      padding:10px;
+    }
+    .left_box{
+    }
+    .right_box{
+       border-left:1px solid #DCDFE6;
+    }
+    .result_title{
+      border:1px solid #DCDFE6;
+      padding:10px;
+      text-align:center;
+      border-bottom:none;
+      font-weight:600;
+      font-size:20px;
+    }
+    .el-select, .el-input{
+      width: 100%;
+    }
+    .type_jie{
+      background-color:red;
+      color:#fff
+    }
+    .type_shou{
+      background-color:#666;
+      color:#fff
+    }
+    .type_yao{
+      background-color:blue;
+      color:#fff
+    }
+    .type_du{
+      background-color:green;
+      color:#fff
+    }
+    .type_zheng{
+      background-color:orange;
+      color:#fff
+    }
+    .ResultTitle{
+      text-align:center;
+      font-weight: 600;
+      font-size: 20px;
+      height:40px;
+    }
+    .el-table .el-table__cell{
+      padding:0px;
+    }
+  </style>
+  </head>
+  <body>
+    <h1>Diagnosis Tool</h1>
+    <div>
+      <label for="select-case">Select Case:</label>
+      <select id="select-case">
+        <option value="case1">Case 1</option>
+        <option value="case2">Case 2</option>
+        <option value="case3">Case 3</option>
+      </select>
+    </div>
+    <div>
+      <label for="select-model">Select Model:</label>
+      <select id="select-model">
+        <option value="model1">Model 1</option>
+        <option value="model2">Model 2</option>
+        <option value="model3">Model 3</option>
+      </select>
+    </div>
+    <button id="start-diagnosis">Start Diagnosis</button>
+    <div>
+      <h2>Diagnosis Results</h2>
+      <div id="pie-chart"></div>
+    </div>
+    <script>
+      // define pie chart options
+      var option = {
+        tooltip: {
+          trigger: 'item'
+        },
+        legend: {
+          top: '5%',
+          left: 'center'
+        },
+        series: [
+          {
+            name: 'Diagnosis Results',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 10,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
+            label: {
+              show: false,
+              position: 'center'
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: 40,
+                fontWeight: 'bold'
+              }
+            },
+            labelLine: {
+              show: false
+            },
+            data: []
+          }
+        ]
+      };
+
+      // initialize pie chart with empty data
+      var pieChart = echarts.init(document.getElementById('pie-chart'));
+      pieChart.setOption(option);
+
+      // define function to update pie chart data
+      function updatePieChart(data) {
+        option.series[0].data = data;
+        pieChart.setOption(option);
+      }
+
+      // add event listener to start diagnosis button
+      var startDiagnosisButton = document.getElementById('start-diagnosis');
+      startDiagnosisButton.addEventListener('click', function() {
+        var selectedCase = document.getElementById('select-case').value;
+        var selectedModel = document.getElementById('select-model').value;
+
+        // TODO: run diagnosis algorithm with selected case and model
+        // and return results as an array of objects, each with a "value" and "name" property
+
+        // example results data
+        var results = [
+          { value: 1855, name: 'Diagnosis 1' },
+          { value: 766, name: 'Diagnosis 2' },
+          { value: 599, name: 'Diagnosis 3' },
+          { value: 684, name: 'Diagnosis 4' },
+          { value: 500, name: 'Diagnosis 5' }
+        ];
+
+        updatePieChart(results);
+      });
+    </script>
+  </body>
+</html>

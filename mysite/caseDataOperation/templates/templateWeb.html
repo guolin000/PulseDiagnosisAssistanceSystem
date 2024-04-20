@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!--这段HTML代码定义了页面的头部信息和一些样式，使得页面的元素可以按照特定的样式进行展示，并且具有一定的美化效果和布局。-->
+    <!--meta 指定了页面使用的字符编码，确保浏览器正确地显示页面中的文字。-->
+    <meta charset="UTF-8">
+    <!--link 标签引入了一些CSS文件，包括Element UI的默认样式文件和自定义的basic.css文件。-->
+    <link rel="stylesheet" href="/static/element-ui/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="/static/css/basic.css">
+    <style>
+        /*标签内部定义了一些CSS样式，包括分页样式、结果展示区域样式、结果类型样式等，这些样式可以用于页面中的元素，实现美化效果和页面布局。*/
+        /*代码中还定义了一些HTML元素的样式，比如表格单元格的内边距、输入框和下拉框的宽度等。*/
+        .el-pagination {
+            /*el-分页*/
+            margin-top: 10px;
+        }
+
+        .ner_result {
+            /*ner_结果*/
+            border: 1px solid #DCDFE6;
+        }
+
+        .type_title {
+            /*类型_标题*/
+            padding: 10px;
+            border-bottom: 1px solid #DCDFE6;
+        }
+
+        .result {
+            /*结果*/
+            padding: 10px;
+        }
+
+        .left_box {
+            /*左_框*/
+        }
+
+        .right_box {
+            /*右_框*/
+            border-left: 1px solid #DCDFE6;
+        }
+
+        .result_title {
+            /*结果_标题*/
+            border: 1px solid #DCDFE6;
+            padding: 10px;
+            text-align: center;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .el-select, .el-input {
+            /*el-选择 el-输入*/
+            width: 100%;
+        }
+
+        .type_jie {
+            /*类型_解刨部位*/
+            background-color: red;
+            color: #fff
+        }
+
+        .type_shou {
+            /*类型_手术*/
+            background-color: #666;
+            color: #fff
+        }
+
+        .type_yao {
+            /*类型_药物*/
+            background-color: blue;
+            color: #fff
+        }
+
+        .type_du {
+            /*类型_独立症状*/
+            background-color: green;
+            color: #fff
+        }
+
+        .type_zheng {
+            /*类型_症状描述*/
+            background-color: orange;
+            color: #fff
+        }
+
+        .detail_box .el-dialog {
+            /*.细节框 .el-对话框*/
+            margin: 0px !important;
+        }
+
+        .el-table .el-table__cell {
+            /*el-表格，el-表格单元格*/
+            padding: 0px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!--这段代码是一个 Vue.js 的模板代码，用于渲染一个包含表格、分页器和详情弹框的页面。-->
+    <!--它将创建一个 Vue.js 实例，并将其挂载到 HTML 页面中的一个具有 id="app" 属性的 <div> 元素上。-->
+    <div style="margin: 10px;text-align: right;"><a href="/annotationDataManagement/downLoad">
+        <!--这段代码的作用是在页面中创建一个带有下载按钮的容器，用户可以单击该按钮以下载已诊断的电子病历数据。-->
+        <!--div 元素：这是一个带有内联样式的块级元素，用于在页面中创建一个具有 10 像素外边距和右对齐文本的容器。-->
+        <!--a 元素：这是一个超链接元素，它包含了一个指向 /annotationDataManagement/downLoad 的链接。-->
+        <!--el-button 元素：这是一个由 Element UI 提供的组件，它是一个按钮元素。
+            它被设置为主要类型按钮，当点击时会调用 downLoad 方法，同时还带有一个 el-icon-bottom 的图标。-->
+        <el-button type="primary" @click="downLoad" icon="el-icon-bottom">下载所有已诊断的电子病历数据</el-button>
+    </a></div>
+
+    <!--  表格开始-->
+    <el-table :data="tableData" border>
+        <!--这个表格是根据 Vue 实例中的数据 tableData 动态生成的，通过 prop 属性来指定每一列对应数据对象中的属性名。-->
+        <!--在操作列中使用了 Element UI 的按钮组件，通过 @click 事件监听器来触发 Vue 实例中对应的方法，实现对数据的编辑和删除操作。-->
+        <!--整个表格部分的 HTML 代码使用了 Element UI 的组件，可以在不同的设备上适配不同的屏幕尺寸。-->
+        <el-table-column prop="id" label="病历ID" width="80"></el-table-column>
+        <el-table-column prop="original_text" label="病历原文本" width="400"></el-table-column>
+        <el-table-column prop="create_date" label="创建时间"></el-table-column>
+        <el-table-column prop="username" label="创建用户"></el-table-column>
+        <el-table-column label="操作" width="200">
+            <template slot-scope="scope">
+                <!--在子元素中，它使用了ElementUI库中的el-button组件，定义了两个按钮，一个是“编辑”，一个是“删除”。
+                这两个按钮使用了size属性来定义大小，使用@click属性绑定了点击事件，
+                分别调用了handleDetail和handleDelete这两个在Vue实例中定义的方法，
+                并将当前行的数据scope.row作为参数传递给这两个方法。-->
+                <el-button
+                        size="mini"
+                        @click="handleDetail(scope.row)">编辑
+                </el-button>
+                <el-button
+                        size="mini"
+                        type="danger"
+                        @click="handleDelete(scope.row)">删除
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <!--  表格结束-->
+
+    <!--  分页器开始-->
+    <!--current-change为当前页码变化时的回调函数名，
+        currentPage为当前页码，pageSize为每页展示数据的条数，layout为分页器的布局，total为数据总条数。-->
+    <el-pagination
+            @current-change="handleCurrentChange"
+            :current-page.sync="currentPage"
+            :page-size="pageSize"
+            layout="prev, pager, next, jumper"
+            :total="totalPage">
+    </el-pagination>
+    <!--  分页器结束-->
+
+    <!-- 详情弹框开始 -->
+    <el-dialog
+            :visible.sync="dialogVisible"
+            width="80%"
+            class="detail_box">
+        <!--:visible.sync绑定了dialogVisible变量，并使用了.sync 双向绑定，当该变量值改变时，el-dialog的显示状态也会相应改变。-->
+        <!--width="80%"设置了el-dialog的宽度为80%。-->
+        <!--class="detail_box"为el-dialog添加了class属性，以便可以通过CSS样式对该对话框进行样式设置。-->
+        <el-row>
+            <!--使用了 Element UI 的栅格布局-->
+            <!--el-row 标签用于定义一行，表示标题栏只有一行；
+            el-col 标签用于定义列，span="24" 表示占据了一整行，这里的 24 表示总共有 24 个网格，即占据了整个宽度；
+            div 标签中的 class="grid-content result_title" 是一个自定义样式，设置了标题栏的外观，包括颜色、边框、内边距等；
+            id 标签用于显示当前记录的 ID，使用了 v-text 指令来将 ID 的值显示在页面上。-->
+            <el-col :span="24">
+                <div class="grid-content result_title">id<span v-text='current_record_id'></span>的中文电子病历命名实体识别结果详情</div>
+            </el-col>
+        </el-row>
+        <el-row class="ner_result">
+            <!--这段代码是一个包含两个列的行，用于显示中文电子病历的命名实体识别结果详情。-->
+            <!--第一个列-->
+            <el-col :span="8" class="left_box">
+                <!--左侧列是一个蓝紫色背景的框，包含了一个包含五个部分的标题：解剖部位、手术、药物、独立症状、症状描述。-->
+                <!--该列还包含一个弹出框，用于显示电子病历中的识别实体，实体以文本形式出现。-->
+                <div class="grid-content bg-purple">
+                    <div class="type_title">
+                        <!--这段代码是一个包含多个 span 元素的 div 元素，用于显示不同的实体类型和它们对应的颜色。-->
+                        <!--&nbsp;是 HTML 中的空格字符实体引用，表示一个空格。
+                            在 HTML 中使用空格字符时，需要使用实体引用，以避免被解释为 HTML 标签。-->
+                        <span class="type_jie">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 解剖部位
+                        <span class="type_shou">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 手术
+                        <span class="type_yao">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 药物
+                        <span class="type_du">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 独立症状
+                        <span class="type_zheng">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 症状描述
+                    </div>
+                    <!--表示当鼠标悬停或点击某个元素时，弹出一个气泡式的浮动框来显示一些信息或者组件。-->
+                    <el-popover
+                            placement="top"
+                            width="400"
+                            trigger="manual"
+                            v-model="popoverVisible">
+                        <!--placement="top"指定气泡浮动框显示在触发元素的上方。-->
+                        <!--width="400"指定气泡浮动框的宽度为400像素。-->
+                        <!--trigger="manual"指定触发方式为手动触发。-->
+                        <!--v-model="popoverVisible"指定气泡浮动框的可见性由Vue实例中的popoverVisible属性控制。-->
+                        <el-table :data="entity_info">
+                            <!--el-table是一个表格组件，其中:data="entity_info"表示将Vue实例中的entity_info属性作为表格的数据源。-->
+                            <!--el-table-column定义表格的列，其中property属性指定列绑定的数据字段，label属性指定列标题。-->
+                            <el-table-column property="text" label="文本"></el-table-column>
+                            <el-table-column property="entity_start" label="开始位置"></el-table-column>
+                            <el-table-column property="entity_end" label="结束位置"></el-table-column>
+                        </el-table>
+                        <div style="text-align: right; margin: 0">
+                            <!--div元素定义了一个按钮组件，用于关闭气泡浮动框，
+                                其中@click="popoverVisible = false"表示按钮的点击事件将popoverVisible属性设为false。-->
+                            <el-button size="mini" type="text" @click="popoverVisible = false">取消</el-button>
+                        </div>
+                        <div class="result" v-html="label_text" @mouseup="handleMouseSelect(original_text)"
+                             slot="reference"></div>
+                        <!--div元素定义了一个class="result"的组件，并绑定了v-html指令，
+                        表示将Vue实例中的label_text属性作为HTML代码动态渲染到该组件中，
+                        同时@mouseup指定了一个鼠标抬起事件处理函数handleMouseSelect(original_text)。
+                        此外，slot="reference"属性指定该组件是作为触发气泡浮动框的触发元素。-->
+                    </el-popover>
+                </div>
+            </el-col>
+            <!--第二个列-->
+            <el-col :span="16" class="right_box">
+                <!--这段代码主要是一个表格组件，展示了一个实体识别结果的表格，
+                其中包含了实体名称、实体起始位置、实体结束位置、实体类型和操作五个列。
+                其中实体名称、实体起始位置、实体结束位置、实体类型都是数据，
+                而操作这一列是根据表格中的数据对表格进行增删改的操作，
+                即用户可以通过这个表格对实体识别结果进行编辑、删除和添加。-->
+                <div class="grid-content bg-purple-light">
+                    <el-table :data="tableData_entity" border stripe style="width: 100%;">
+                        <el-table-column prop="entity" label="实体名称">
+                            <!--用于在一个el-table组件中添加一个名为"实体名称"的表格列，每一行的数据都有一个名为"entity"的属性-->
+                            <template slot-scope="scope">
+                                <!--在这个表格列中，使用了一个template slot，
+                                通过v-if和v-else指令来控制是否显示一个el-input组件来编辑该行数据的"entity"属性值，
+                                如果不需要编辑则展示该行数据的"entity"属性值。-->
+                                <el-input v-if="scope.row.edit" v-model="scope.row.entity"
+                                          placeholder="实体名称"></el-input>
+                                <span v-else v-text="scope.row.entity"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体起始位置">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.pos_start"
+                                          placeholder="实体起始位置"></el-input>
+                                <span v-else v-text="scope.row.pos_start"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体结束位置">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.pos_end"
+                                          placeholder="实体结束位置"></el-input>
+                                <span v-else v-text="scope.row.pos_end"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entity" label="实体类型">
+                            <template slot-scope="scope">
+                                <el-input v-if="scope.row.edit" v-model="scope.row.category"
+                                          placeholder="实体类型"></el-input>
+                                <span v-else v-text="scope.row.category"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="操作">
+                            <!--这段代码是一个表格列，用于显示实体数据的操作。具体来说，它包含了两个按钮：编辑和删除。-->
+                            <template slot-scope="scope">
+                                <el-button v-if="scope.row.edit" type="text" size="medium"
+                                           @click="confirmAdd(scope.row)">
+                                    <i class="el-icon-check" aria-hidden="true"></i>
+                                </el-button>
+                                <!--在实体名称、实体起始位置、实体结束位置和实体类型的单元格中，
+                                    使用slot-scope指令来定义插槽，通过判断当前行是否处于编辑状态来决定展示输入框或者普通文本。
+                                    当当前行处于编辑状态时，展示一个el-input组件，用于编辑当前单元格的数据；
+                                    否则，展示一个普通的<span>标签来显示当前单元格的数据。-->
+                                <div v-else>
+                                    <el-button type="text" size="medium" @click="editData(scope.row)">
+                                        <i class="el-icon-edit" aria-hidden="true"></i>
+                                    </el-button>
+                                    <el-button type="text" size="medium" @click="deleteData(scope.row,scope.$index)">
+                                        <i class="el-icon-delete" aria-hidden="true"></i>
+                                    </el-button>
+                                </div>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <el-button type="text" @click="addData">添加数据</el-button>
+                    <el-divider></el-divider>
+                    <!--el-divider 用于将按钮组分隔为两部分；-->
+                    <el-button type="primary" @click="submitData">确认修改</el-button>
+                    <!--@click="submitData" 是一个Vue指令，它在el-button标签上定义了一个事件监听器。
+                        当用户单击按钮时，会触发这个事件。submitData是一个组件中的方法名，用于处理点击事件的逻辑操作。-->
+                    <el-button @click="dialogVisible = false">取 消</el-button>
+                </div>
+            </el-col>
+        </el-row>
+        <!--作为底部的占位符，可以放置一些按钮或者其他组件。-->
+        <!--slot="footer"表示这是一个具名插槽，名称为footer，class="dialog-footer"是对该具名插槽进行样式设置的。-->
+        <!--在具体使用时，可以在<el-dialog>中添加相应名称的<template>标签来插入内容。-->
+        <span slot="footer" class="dialog-footer">
+    </span>
+    </el-dialog>
+    <!-- 详情弹框结束 -->
+</div>
+</body>
+<!-- 使用 Element UI 组件库之前先引入 Vue.js 库 -->
+<script src="/static/vue/vue.js"></script>
+<!-- 引入 JavaScript -->
+<script src="/static/element-ui/lib/index.js"></script>
+<script src="/static/axios/axios.min.js"></script>
+<script>
+    new Vue({
+        // 指定 Vue 实例的挂载点，即将 Vue 实例挂载到页面中指定 ID 的元素上，此处的 #app 应该是 HTML 页面中的一个元素的 ID，表示该 Vue 实例将挂载到该元素上。
+        el: '#app',
+        data: function () {
+            // 这段代码定义了Vue组件的数据，也就是组件中需要用到的变量，其中每一个变量都有一个初始值。
+            return {
+                tableData: [],                  // 医疗记录列表数据
+                currentPage: 1,                 // 当前页码
+                pageSize: 5,                    // 每页显示的数据数量
+                totalPage: 10,                  // 总页数
+                dialogVisible: false,           // 控制医疗记录详情对话框的显示隐藏
+                tableData_entity: [],           // 医疗记录实体数据
+                label_text: "",                 // 用于显示医疗记录实体标记的文本
+                current_record_id: "",          // 当前医疗记录的ID
+                popoverVisible: false,          // 控制实体标记弹出框的显示隐藏
+                entity_info: [],                // 记录实体标记信息的数组
+                original_text: ''               // 医疗记录原始文本
+            }
+        },
+        mounted() {
+            // 这段代码是在 Vue 实例被挂载之后调用，会执行 get_medical_record_list 方法，用于初始化数据。
+            this.get_medical_record_list()
+        },
+        methods: {
+            async get_medical_record_list() {
+                // 异步请求获取病历列表数据，并更新表格数据和分页数据；
+                try {
+                    // axios.get 发起了一个 GET 请求，请求地址：
+                    const {data: res} = await axios.get('/annotationDataManagement/get_medical_record_list', {
+                        params: {
+                            "currentPage": this.currentPage,        // 当前页数
+                            "pageSize": this.pageSize               // 每页的数据量
+                        }
+                    })
+                    // 将响应结果中的 dataList 字段更新到 tableData 数组中
+                    this.tableData = res.dataList
+                    // 将响应结果中的 totals 字段更新到 totalPage 变量中
+                    this.totalPage = res.totals
+                } catch (err) {
+                    console.log(err)
+                }
+            },
+            handleCurrentChange(val) {
+                // 处理分页组件当前页码变化的方法，更新当前页码，并重新请求获取数据；
+                this.currentPage = val
+                this.get_medical_record_list()
+            },
+            async handleDetail(row) {
+                // 异步请求获取某个病历的详细信息，包括原始文本和已标注的实体信息，并展示在页面上；
+                this.dialogVisible = true       // 将对话框的可见性设置为true
+                this.current_record_id = row.id    // 将当前记录的id赋值为点击行的id。
+                // 使用axios发送异步GET请求，请求地址为'/annotationDataManagement/get_medical_record_Detail'，
+                // 传入参数id为当前记录的id。请求成功后，将返回的响应数据的original_text字段赋值给original_text变量，
+                // 将响应数据的typeData字段赋值给tableData_entity变量。
+                const {data: res} = await axios.get('/annotationDataManagement/get_medical_record_Detail', {params: {id: row.id}})
+                console.log(res)
+                const original_text = res.original_text
+                this.original_text = original_text
+                let tableData_entity = res.typeData
+                // 对tableData_entity数组中的每一项添加一个名为"edit"的键，并将其初始值设置为false。
+                for (let i in tableData_entity) {
+                    tableData_entity[i]["edit"] = false
+                }
+                this.tableData_entity = tableData_entity
+                let str = ""
+                let last_pos = 0;
+                // 历tableData_entity数组中的每一项，获取当前项的pos_start、pos_end和category三个属性的值。
+                // 然后截取原始文本中pos_start和pos_end之间的字符串作为实体的文本，
+                // 根据category属性值，将实体文本用不同的颜色和样式进行标注，构建一个标注后的字符串。
+                for (let i = 0; i < tableData_entity.length; i++) {
+                    const pos_start = tableData_entity[i]["pos_start"]
+                    const pos_end = tableData_entity[i]["pos_end"]
+                    const category = tableData_entity[i]["category"]
+                    let beforeStr = original_text.substring(last_pos, pos_start)
+                    str = str + beforeStr
+                    const entity = original_text.substring(pos_start, pos_end)
+                    let label = ""
+                    if (category == "解剖部位") {
+                        label = "<b class='type_jie'>" + entity + "</b>"
+                    }
+                    if (category == "手术") {
+                        label = "<b class='type_shou'>" + entity + "</b>"
+                    }
+                    if (category == "药物") {
+                        label = "<b class='type_yao'>" + entity + "</b>"
+                    }
+                    if (category == "独立症状") {
+                        label = "<b class='type_du'>" + entity + "</b>"
+                    }
+                    if (category == "症状描述") {
+                        label = "<b class='type_zheng'>" + entity + "</b>"
+                    }
+                    str = str + label
+                    last_pos = pos_end
+                }
+                // 将标注后的字符串设置为label_text变量，并更新对话框的内容。
+                this.label_text = str + original_text.substring(last_pos)
+            },
+            handleDelete(row) {
+                // 处理删除某个病历的方法，先弹出确认提示框，确定后发送请求删除数据，并重新请求获取病历列表数据；
+                console.log(row)
+                let that = this
+                this.$confirm('此操作将永久删除该文件, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.get('/annotationDataManagement/delete_medical_record_Detail', {params: {id: row.id}}).then(res => {
+                        console.log(res)
+                        if (res.data.code == 1) {
+                            that.$message({
+                                type: 'success',
+                                message: '删除成功!'
+                            });
+                            that.get_medical_record_list()
+                        }
+                    })
+
+                }).catch(() => {
+                    that.$message({
+                        type: 'info',
+                        message: '已取消删除'
+                    });
+                });
+            },
+            //添加
+            addData() {
+                // 处理添加新实体的方法，在实体信息表格的末尾添加一个新行；
+                this.tableData_entity.push({
+                    edit: true,
+                    entity: '',
+                    pos_start: '',
+                    pos_end: '',
+                    category: ''
+                });
+            },
+            //确认添加
+            confirmAdd(row) {
+                // 处理确认添加新实体的方法，判断新实体信息是否填写完整，若填写不完整，则弹出提示信息，不添加新行；否则隐藏添加按钮和输入框；
+                if (row.entity == "" || row.pos_start == "" || row.pos_end == "" || row.category == "") {
+                    this.$message.success("修改不能为空值！");
+                    row.edit = true;
+                } else {
+                    row.edit = false;
+                }
+            },
+            //修改
+            editData(row) {
+                // 处理修改实体信息的方法，将对应实体信息表格的编辑状态修改为可编辑；
+                row.edit = true;
+            },
+            //删除
+            deleteData(row, index) {
+                // 处理删除某个实体信息的方法，删除对应的实体信息行；
+                this.tableData_entity.splice(index, 1);
+            },
+            async submitData() {
+                // 命名识别有改动
+                // 异步提交修改后的实体信息数据的方法，发送请求更新数据，弹出提示框确认保存成功后，隐藏对话框并重置状态；
+                data = {"record_id": this.current_record_id, "entityData": this.tableData_entity}
+                // alert(JSON.stringify(data))
+                const {data: res} = await axios.post('/annotationDataManagement/updateData', data)
+                const that = this
+                if (res.code == 1) {
+                    // this.$message.success("数据已保存");
+                    this.$alert('数据已修改完成', '', {
+                        confirmButtonText: '确定',
+                        callback: action => {
+                            that.popoverVisible = false
+                            that.dialogVisible = false
+                        }
+                    });
+                }
+            },
+            async downLoad() {
+                // const {data: res} = await axios.get('/annotationDataManagement/downLoad')
+                // 异步下载病历数据的方法，暂时未实现；
+            },
+            // 鼠标选择的方法
+            handleMouseSelect(desc) {
+                // 处理鼠标选择实体文本的方法，获取选中的实体信息，展示在页面中。
+                // window.getSelection().toString() 获取鼠标选定的文字
+                let text = window.getSelection().toString()
+                if (text !== '') {
+                    const index_arr = []
+                    // 颜色、背景可以自行更改
+                    let entity_start = desc.indexOf(text)
+                    let entity_end = entity_start + text.length
+                    if (entity_start1 = -1) {
+                        index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                    }
+                    while (entity_start != -1) {
+                        entity_start = desc.indexOf(text, entity_start + 1)
+                        entity_end = entity_start + text.length
+                        if (entity_start != -1) {
+                            index_arr.push({"text": text, "entity_start": entity_start, "entity_end": entity_end})
+                        }
+                    }
+                    this.popoverVisible = true
+                    this.entity_info = index_arr
+                }
+            }
+        }
+    })
+</script>
+</html>
+
+
