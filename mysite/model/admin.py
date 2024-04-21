@@ -2,8 +2,8 @@ from django.contrib import admin
 from .models import ModelTrain, ModelList, ModelTrainResult
 from .views import model_train, model_List,model_train_result
 
-admin.site.site_header = '脉讯通诊断辅助系统'  # 设置header
-admin.site.site_title = '脉讯通诊断辅助系统'  # 此处设置页面头部标题
+admin.site.site_header = '智联脉语—脉诊学习体验平台'  # 设置header
+admin.site.site_title = '智联脉语—脉诊学习体验平台'  # 此处设置页面头部标题
 
 
 class ShowModelListAdmin(admin.ModelAdmin):
