@@ -5,7 +5,7 @@
       <sourceFolder url="file://$MODULE_DIR$/mysite/static" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/lss" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.9 (2)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.9" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PyDocumentationSettings">
@@ -15,9 +15,7 @@
   <component name="PyNamespacePackagesService">
     <option name="namespacePackageFolders">
       <list>
-        <option value="$MODULE_DIR$/SLRBC_NER-master" />
         <option value="$MODULE_DIR$/mysite/model" />
-        <option value="$MODULE_DIR$/TMSCH" />
       </list>
     </option>
   </component>

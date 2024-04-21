@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'annotationDataManagement',
     'nerweb',
-    'model',
+    # 'model',
     # 'caseDataOperation',
     'TCMSyndromeDiagnosis'
 ]
@@ -141,7 +141,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # 去掉默认Logo或换成自己Logo链接
 # SIMPLEUI_LOGO = 'https://th.bing.com/th/id/R2411a2b340731d67dfa0d84503e915e3?rik=zmYce%2fLys72JVQ&pid=ImgRaw'
-SIMPLEUI_LOGO = '/static/images/logo.png'
+SIMPLEUI_LOGO = '/static/images/icon.png'
 # 去掉SimpleUI的样式修改的样式
 SIMPLEUI_HOME_INFO = False
 # SIMPLEUI_CONFIG = {
