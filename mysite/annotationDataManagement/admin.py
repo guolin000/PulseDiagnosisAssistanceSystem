@@ -7,6 +7,8 @@ from .views import entityType_web, annotationDataManagement_web
 
 # from mysite.model import views
 # 标注数据管理
+admin.site.site_header = '智联脉语—脉诊学习体验平台'  # 设置header
+admin.site.site_title = '智联脉语—脉诊学习体验平台'  # 此处设置页面头部标题
 
 # ,ner_static
 class entityTypeAdmin(admin.ModelAdmin):
