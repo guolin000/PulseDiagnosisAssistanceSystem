@@ -110,13 +110,21 @@ def get_medical_record_list(request):
             return HttpResponse('')
         for data in search_results:
             if data['syndrome_class'] == 1:
-                data['syndrome_class'] = "阴阳两虚证"
+                data['syndrome_class'] = "滑脉"
             elif data['syndrome_class'] == 2:
-                data['syndrome_class'] = "阴虚阳亢证"
+                data['syndrome_class'] = "细脉"
             elif data['syndrome_class'] == 3:
-                data['syndrome_class'] = "痰湿壅盛证"
+                data['syndrome_class'] = "实脉"
             elif data['syndrome_class'] == 4:
-                data['syndrome_class'] = "肝火亢盛证"
+                data['syndrome_class'] = "徐脉"
+            elif data['syndrome_class'] == 5:
+                data['syndrome_class'] = "数脉"
+            elif data['syndrome_class'] == 6:
+                data['syndrome_class'] = "洪脉"
+            elif data['syndrome_class'] == 7:
+                data['syndrome_class'] = "弦脉"
+            elif data['syndrome_class'] == 8:
+                data['syndrome_class'] = "虚脉"
             elif data['syndrome_class'] == 0:
                 data['syndrome_class'] = "尚未诊断"
             else:
@@ -126,7 +134,7 @@ def get_medical_record_list(request):
             elif data['create_user_id'] == 12:
                 data['create_user_id'] = "普通用户"
             else:
-                data['create_user_id'] = "lyc"
+                data['create_user_id'] = "sgl"
         # new_tuple_merge = ()
         # for item in search_results:
         #     new_t = []
