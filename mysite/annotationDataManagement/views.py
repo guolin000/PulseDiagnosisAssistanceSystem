@@ -225,10 +225,11 @@ def add_case(request):
     db = connect_database()  # 每次都要这么写！！！！
     cursor = db.cursor()
     cursor.execute('select MAX(id) from hypertension_case_data')  # 获取病例数据的最大id
-    if cursor.fetchone()[0] is None:
+    result = cursor.fetchone()
+    if result is None:
         case_id = 1
     else:
-        case_id = cursor.fetchone()[0] + 1
+        case_id = result[0] + 1
     add_case_query_sql = """
         INSERT INTO `hypertension_case_data` 
         (`id`, `clinical_diagnosis_and_treatment_information`, `syndrome_class`, `create_date`, `create_user_id`) 

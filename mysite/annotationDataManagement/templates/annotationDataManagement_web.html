@@ -113,7 +113,7 @@
     <el-table :data="tableData" border>
         <el-table-column prop="id" label="病例ID" width="80"></el-table-column>
         <el-table-column prop="clinical_diagnosis_and_treatment_information" label="病例详情" width="300"></el-table-column>
-        <el-table-column prop="syndrome_class" label="中医证型"></el-table-column>
+        <el-table-column prop="syndrome_class" label="中医脉型"></el-table-column>
         <el-table-column prop="create_date" label="创建时间"></el-table-column>
         <el-table-column prop="create_user_id" label="创建用户"></el-table-column>
         <el-table-column label="操作" width="200">
@@ -176,7 +176,7 @@
             </el-form>
         </div>
 
-        <!--脉象-->
+        <!--脉象pulse-->
         <el-row>
             <el-col :span="24">
                 <div class="grid-content section_title">脉象</div>
@@ -372,58 +372,58 @@
             </el-form>
         </div>
 
-        <!--病史-->
-        <el-row>
-            <el-col :span="24">
-                <div class="grid-content section_title">病史</div>
-            </el-col>
-        </el-row>
-        <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
-            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="高血压病程" prop="h1" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="formData.h1" style="display: flex;" size="mini">
-                        <el-radio-button label="1">＜1年</el-radio-button>
-                        <el-radio-button label="2">2-3年</el-radio-button>
-                        <el-radio-button label="3">4-5年</el-radio-button>
-                        <el-radio-button label="4">6-7年</el-radio-button>
-                        <el-radio-button label="5">8-9年</el-radio-button>
-                        <el-radio-button label="6">10-15年</el-radio-button>
-                        <el-radio-button label="7">＞15年</el-radio-button>
-                        <el-radio-button label="8">不知道</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--        &lt;!&ndash;病史&ndash;&gt;-->
+<!--        <el-row>-->
+<!--            <el-col :span="24">-->
+<!--                <div class="grid-content section_title">病史</div>-->
+<!--            </el-col>-->
+<!--        </el-row>-->
+<!--        <div style="display: flex; flex-wrap: wrap; flex-direction: column;">-->
+<!--            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="高血压病程" prop="h1" style="display: flex; align-items: center; flex: 1;">-->
+<!--                    <el-radio-group v-model="formData.h1" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">＜1年</el-radio-button>-->
+<!--                        <el-radio-button label="2">2-3年</el-radio-button>-->
+<!--                        <el-radio-button label="3">4-5年</el-radio-button>-->
+<!--                        <el-radio-button label="4">6-7年</el-radio-button>-->
+<!--                        <el-radio-button label="5">8-9年</el-radio-button>-->
+<!--                        <el-radio-button label="6">10-15年</el-radio-button>-->
+<!--                        <el-radio-button label="7">＞15年</el-radio-button>-->
+<!--                        <el-radio-button label="8">不知道</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否有家族史" prop="h2" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="formData.h2" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否有家族史" prop="h2" style="display: flex; align-items: center; flex: 1;">-->
+<!--                    <el-radio-group v-model="formData.h2" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否出现过高血压并发症" prop="h3"
-                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
-                    <el-radio-group v-model="formData.h3" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否出现过高血压并发症" prop="h3"-->
+<!--                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">-->
+<!--                    <el-radio-group v-model="formData.h3" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否有既往病史" prop="h4"
-                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
-                    <el-radio-group v-model="formData.h4" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否有既往病史" prop="h4"-->
+<!--                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">-->
+<!--                    <el-radio-group v-model="formData.h4" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-        </div>
+<!--        </div>-->
 
         <!--临床症状-->
         <el-row>
@@ -894,58 +894,58 @@
             </el-form>
         </div>
 
-        <!--病史-->
-        <el-row>
-            <el-col :span="24">
-                <div class="grid-content section_title">病史</div>
-            </el-col>
-        </el-row>
-        <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
-            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="高血压病程" prop="h1" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.h1" style="display: flex;" size="mini">
-                        <el-radio-button label="1">＜1年</el-radio-button>
-                        <el-radio-button label="2">2-3年</el-radio-button>
-                        <el-radio-button label="3">4-5年</el-radio-button>
-                        <el-radio-button label="4">6-7年</el-radio-button>
-                        <el-radio-button label="5">8-9年</el-radio-button>
-                        <el-radio-button label="6">10-15年</el-radio-button>
-                        <el-radio-button label="7">＞15年</el-radio-button>
-                        <el-radio-button label="8">不知道</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--        &lt;!&ndash;病史&ndash;&gt;-->
+<!--        <el-row>-->
+<!--            <el-col :span="24">-->
+<!--                <div class="grid-content section_title">病史</div>-->
+<!--            </el-col>-->
+<!--        </el-row>-->
+<!--        <div style="display: flex; flex-wrap: wrap; flex-direction: column;">-->
+<!--            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="高血压病程" prop="h1" style="display: flex; align-items: center; flex: 1;">-->
+<!--                    <el-radio-group v-model="editFormData.h1" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">＜1年</el-radio-button>-->
+<!--                        <el-radio-button label="2">2-3年</el-radio-button>-->
+<!--                        <el-radio-button label="3">4-5年</el-radio-button>-->
+<!--                        <el-radio-button label="4">6-7年</el-radio-button>-->
+<!--                        <el-radio-button label="5">8-9年</el-radio-button>-->
+<!--                        <el-radio-button label="6">10-15年</el-radio-button>-->
+<!--                        <el-radio-button label="7">＞15年</el-radio-button>-->
+<!--                        <el-radio-button label="8">不知道</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否有家族史" prop="h2" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.h2" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否有家族史" prop="h2" style="display: flex; align-items: center; flex: 1;">-->
+<!--                    <el-radio-group v-model="editFormData.h2" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否出现过高血压并发症" prop="h3"
-                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
-                    <el-radio-group v-model="editFormData.h3" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否出现过高血压并发症" prop="h3"-->
+<!--                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">-->
+<!--                    <el-radio-group v-model="editFormData.h3" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="是否有既往病史" prop="h4"
-                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">
-                    <el-radio-group v-model="editFormData.h4" style="display: flex;" size="mini">
-                        <el-radio-button label="1">否</el-radio-button>
-                        <el-radio-button label="2">是</el-radio-button>
-                    </el-radio-group>
-                </el-form-item>
-            </el-form>
+<!--            <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">-->
+<!--                <el-form-item label="是否有既往病史" prop="h4"-->
+<!--                              style="display: flex; align-items: center; flex: 1; white-space: nowrap;">-->
+<!--                    <el-radio-group v-model="editFormData.h4" style="display: flex;" size="mini">-->
+<!--                        <el-radio-button label="1">否</el-radio-button>-->
+<!--                        <el-radio-button label="2">是</el-radio-button>-->
+<!--                    </el-radio-group>-->
+<!--                </el-form-item>-->
+<!--            </el-form>-->
 
-        </div>
+<!--        </div>-->
 
         <!--临床症状-->
         <el-row>
@@ -1328,11 +1328,11 @@
                     p20:'',
                     p21:'',
                     impression:'',
-                    // history = []
-                    h1: '',
-                    h2: '',
-                    h3: '',
-                    h4: '',
+                    // // history = []
+                    // h1: '',
+                    // h2: '',
+                    // h3: '',
+                    // h4: '',
                     // symptoms = []
                     s1: '',
                     s2: '',
@@ -1373,11 +1373,11 @@
                 rules: {    // 表单项的验证规则
                     gender: [requiredRule],
 
-                    //
-                    h1: [requiredRule],
-                    h2: [requiredRule],
-                    h3: [requiredRule],
-                    h4: [requiredRule],
+                    // //
+                    // h1: [requiredRule],
+                    // h2: [requiredRule],
+                    // h3: [requiredRule],
+                    // h4: [requiredRule],
                     //
                     s1: [requiredRule],
                     s2: [requiredRule],
@@ -1441,11 +1441,11 @@
                     p20:'',
                     p21:'',
                     impression:'',
-                    // history = []
-                    h1: '',
-                    h2: '',
-                    h3: '',
-                    h4: '',
+                    // // history = []
+                    // h1: '',
+                    // h2: '',
+                    // h3: '',
+                    // h4: '',
                     // symptoms = []
                     s1: '',
                     s2: '',
@@ -1734,13 +1734,17 @@
                         "name": formData.name,
                         "age": formData.age,
                         "gender": formData.gender,
-                        "tongue": [
-                            String(formData.t1), String(formData.t2), String(formData.t3), String(formData.t4),
-                            String(formData.t5), String(formData.t6), String(formData.t7), String(formData.t8)
+                        "pulse": [
+                            String(formData.p1), String(formData.p2), String(formData.p3), String(formData.p4),
+                            String(formData.p5), String(formData.p6), String(formData.p7), String(formData.p8),
+                            String(formData.p9), String(formData.p10), String(formData.p11), String(formData.p12),
+                            String(formData.p13), String(formData.p14), String(formData.p15), String(formData.p16),
+                            String(formData.p17), String(formData.p18), String(formData.p19), String(formData.p20),
+                            String(formData.p21), String(formData.impression)
                         ],
-                        "history": [
-                            String(formData.h1), String(formData.h2), String(formData.h3), String(formData.h4)
-                        ],
+                        // "history": [
+                        //     String(formData.h1), String(formData.h2), String(formData.h3), String(formData.h4)
+                        // ],
                         "symptoms": [
                             String(formData.s1), String(formData.s2), String(formData.s3), String(formData.s4),
                             String(formData.s5), String(formData.s6), String(formData.s7), String(formData.s8),
