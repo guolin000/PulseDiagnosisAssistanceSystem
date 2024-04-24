@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'annotationDataManagement',
     'nerweb',
-    # 'model',
+     # 'model',
     # 'caseDataOperation',
     'TCMSyndromeDiagnosis'
 ]
