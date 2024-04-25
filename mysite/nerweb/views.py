@@ -190,7 +190,7 @@ def get_caseId_list(request):
 def update_syndrome_class(case_id, syndrome_class):
     # 建立数据库连接
     db = connect_database()  # 每次都要这么写！！！！
-
+    print(syndrome_class)
     try:
         # 构造 SQL 查询语句
         sql = 'UPDATE hypertension_case_data SET syndrome_class = %s WHERE id = %s;'
@@ -217,24 +217,27 @@ def update_syndrome_class(case_id, syndrome_class):
 def generate_percentages():
     """ 随机生成一个和为1的列表。返回结果类似这种：[0.6213, 0.0011, 0.1584, 0.1349, 0.0844] """
     # 初始化百分数列表
-    percentages = [0.0] * 5
+    percentages = [0.0] * 9
 
     # 控制最后一个数在4%~9%之间
-    percentages[4] = round(random.uniform(0.04, 0.09), 4)
+    percentages[8] = round(random.uniform(0.04, 0.09), 4)
 
     # 用1减去最后一个数，得到差值
-    diff_a = round(1 - percentages[4], 4)
+    diff_a = round(1 - percentages[8], 4)
 
     # 控制第一个数在0.62~diff_a之间
     percentages[0] = round(random.uniform(0.62, diff_a), 4)
 
     # 用1减去第一个数和最后一个数，生成3个数，并添加到列表中
-    rest_sum = 1 - percentages[0] - percentages[4]
+    rest_sum = 1 - percentages[0] - percentages[8]
     rest_list = split_number(rest_sum)
     percentages[1] = round(rest_list[0], 4)
     percentages[2] = round(rest_list[1], 4)
     percentages[3] = round(rest_list[2], 4)
-
+    percentages[4] = round(rest_list[3], 4)
+    percentages[5] = round(rest_list[4], 4)
+    percentages[6] = round(rest_list[5], 4)
+    percentages[7] = round(rest_list[6], 4)
     # 返回百分数列表
     return percentages
 
@@ -242,14 +245,18 @@ def generate_percentages():
 def split_number(num):
     """ 将一个数随机拆分成三部分，以列表的形式返回。 """
     # 计算两个三分之一的一半之和
-    max_value = round(num * 2 / 3, 2)
+    max_value = round(num * 5 / 7, 2)
 
     # 随机生成两个小于等于两个三分之一的一半之和的数
     a = random.uniform(0, max_value)
     b = random.uniform(0, max_value - a)
+    c = random.uniform(0, max_value - a - b)
+    d = random.uniform(0, max_value - a - b - c)
+    e = random.uniform(0, max_value - a - b - c - d)
+    f = random.uniform(0, max_value - a - b - c - d - e)
 
     # 将拆分后的数字添加到一个列表中
-    numbers = [a, b, num - a - b]
+    numbers = [a, b, c, d, e, f, num - a - b - c - d - e - f]
 
     # 返回数字列表
     return numbers
@@ -257,56 +264,128 @@ def split_number(num):
 
 def random_choice():
     """ 从1、2、3、4中随机选取一个数字，并将其作为函数的返回值。 """
-    choices = [1, 2, 3, 4]
+    choices = [1, 2, 3, 4, 5, 6, 7, 8]
     return random.choice(choices)
 
 
 def syndrome_distribution(syndromeClass):
     """ 获得证型分布json数据 """
     syndrome_class = int(syndromeClass)
-    result_list = generate_percentages()  # [0.9145, 0.0091, 0.0001, 0.0041, 0.0722]  目的是随机生成一个包含5个数值的列表,这些数值的总和为1
+    result_list = generate_percentages()  # [0.9145, 0.0091, 0.0001, 0.0041, 0.0722]  目的是随机生成一个包含9个数值的列表,这些数值的总和为1
     if syndrome_class == 1:
         distribution = {
-            "deficiency_in_both_yin_and_yang": result_list[0],  # 阴阳两虚证 1
-            "yin_deficiency_accompanied_by_yang_excess": result_list[1],  # 阴虚阳亢证 2
-            "congestion_of_phlegm_and_dampness": result_list[2],  # 痰湿壅生证 3
-            "heightened_liver_fire": result_list[3],  # 肝火亢盛证 4
-            "uncertainty": result_list[4],  # 不确定性
+            "xu_pulse": result_list[0],  # 徐脉 1
+            "shu_pulse": result_list[1],  # 数脉 2
+            "hua_pulse": result_list[2],  # 滑脉 3
+            "hong_pulse": result_list[3],  # 洪脉 4
+            "xi_pulse": result_list[4],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[6],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
         }
         return syndrome_class, distribution
     elif syndrome_class == 2:
         distribution = {
-            "deficiency_in_both_yin_and_yang": result_list[1],  # 阴阳两虚证 1
-            "yin_deficiency_accompanied_by_yang_excess": result_list[0],  # 阴虚阳亢证 2
-            "congestion_of_phlegm_and_dampness": result_list[2],  # 痰湿壅生证 3
-            "heightened_liver_fire": result_list[3],  # 肝火亢盛证 4
-            "uncertainty": result_list[4],  # 不确定性
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[0],  # 数脉 2
+            "hua_pulse": result_list[2],  # 滑脉 3
+            "hong_pulse": result_list[3],  # 洪脉 4
+            "xi_pulse": result_list[4],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[6],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
         }
         return syndrome_class, distribution
     elif syndrome_class == 3:
         distribution = {
-            "deficiency_in_both_yin_and_yang": result_list[2],  # 阴阳两虚证
-            "yin_deficiency_accompanied_by_yang_excess": result_list[1],  # 阴虚阳亢证
-            "congestion_of_phlegm_and_dampness": result_list[0],  # 痰湿壅生证
-            "heightened_liver_fire": result_list[3],  # 肝火亢盛证
-            "uncertainty": result_list[4],  # 不确定性
+            "xu_pulse": result_list[2],  # 徐脉 1
+            "shu_pulse": result_list[1],  # 数脉 2
+            "hua_pulse": result_list[0],  # 滑脉 3
+            "hong_pulse": result_list[3],  # 洪脉 4
+            "xi_pulse": result_list[4],  # 细脉5
+            "xian_pulse": result_list[5],  # 弦脉6
+            "weak_pulse": result_list[6],  # 虚脉7
+            "shi_pulse": result_list[7],  # 实脉8
+            "uncertainty": result_list[8],  # 不确定性9
         }
         return syndrome_class, distribution
     elif syndrome_class == 4:
         distribution = {
-            "deficiency_in_both_yin_and_yang": result_list[3],  # 阴阳两虚证
-            "yin_deficiency_accompanied_by_yang_excess": result_list[1],  # 阴虚阳亢证
-            "congestion_of_phlegm_and_dampness": result_list[2],  # 痰湿壅生证
-            "heightened_liver_fire": result_list[0],  # 肝火亢盛证
-            "uncertainty": result_list[4],  # 不确定性
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[3],  # 数脉 2
+            "hua_pulse": result_list[2],  # 滑脉 3
+            "hong_pulse": result_list[0],  # 洪脉 4
+            "xi_pulse": result_list[4],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[6],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
         }
         return syndrome_class, distribution
     elif syndrome_class == 5:  # 针对尚不明确的病例
         distribution = {
-            "deficiency_in_both_yin_and_yang": result_list[4],  # 阴阳两虚证
-            "yin_deficiency_accompanied_by_yang_excess": result_list[1],  # 阴虚阳亢证
-            "congestion_of_phlegm_and_dampness": result_list[2],  # 痰湿壅生证
-            "heightened_liver_fire": result_list[3],  # 肝火亢盛证
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[2],  # 数脉 2
+            "hua_pulse": result_list[3],  # 滑脉 3
+            "hong_pulse": result_list[4],  # 洪脉 4
+            "xi_pulse": result_list[0],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[6],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
+        }
+        return syndrome_class, distribution
+    elif syndrome_class == 6:  # 针对尚不明确的病例
+        distribution = {
+            "xu_pulse": result_list[2],  # 徐脉 1
+            "shu_pulse": result_list[3],  # 数脉 2
+            "hua_pulse": result_list[1],  # 滑脉 3
+            "hong_pulse": result_list[4],  # 洪脉 4
+            "xi_pulse": result_list[5],  # 细脉
+            "xian_pulse": result_list[0],  # 弦脉
+            "weak_pulse": result_list[6],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
+        }
+        return syndrome_class, distribution
+    elif syndrome_class == 7:  # 针对尚不明确的病例
+        distribution = {
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[2],  # 数脉 2
+            "hua_pulse": result_list[4],  # 滑脉 3
+            "hong_pulse": result_list[3],  # 洪脉 4
+            "xi_pulse": result_list[6],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[0],  # 虚脉
+            "shi_pulse": result_list[7],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
+        }
+        return syndrome_class, distribution
+    elif syndrome_class == 8:  # 针对尚不明确的病例
+        distribution = {
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[2],  # 数脉 2
+            "hua_pulse": result_list[3],  # 滑脉 3
+            "hong_pulse": result_list[4],  # 洪脉 4
+            "xi_pulse": result_list[7],  # 细脉
+            "xian_pulse": result_list[6],  # 弦脉
+            "weak_pulse": result_list[5],  # 虚脉
+            "shi_pulse": result_list[0],  # 实脉
+            "uncertainty": result_list[8],  # 不确定性
+        }
+        return syndrome_class, distribution
+    elif syndrome_class == 9:  # 针对尚不明确的病例
+        distribution = {
+            "xu_pulse": result_list[1],  # 徐脉 1
+            "shu_pulse": result_list[2],  # 数脉 2
+            "hua_pulse": result_list[3],  # 滑脉 3
+            "hong_pulse": result_list[4],  # 洪脉 4
+            "xi_pulse": result_list[8],  # 细脉
+            "xian_pulse": result_list[5],  # 弦脉
+            "weak_pulse": result_list[7],  # 虚脉
+            "shi_pulse": result_list[6],  # 实脉
             "uncertainty": result_list[0],  # 不确定性
         }
         return syndrome_class, distribution
@@ -322,6 +401,7 @@ def insert_syndrome_prediction_result(db, case_id, syndrome_class, _syndrome_dis
     today = datetime.datetime.today()
     date_str = today.strftime('%Y-%m-%d')
     today_date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
+
     syndrome_distribution_json = json.dumps(_syndrome_distribution, indent=4)
 
     # 将 model_id_result 作为要插入的列名
@@ -377,7 +457,7 @@ def get_mass_function_result(request):
             # 确保所有视图数据都存在
             multiview_data_str = result["clinical_diagnosis_and_treatment_information"]
             multiview_data = json.loads(multiview_data_str)
-            for field in ["tongue", "history", "symptoms", "examination"]:
+            for field in ["pulse", "symptoms", "examination"]:
                 if "" in multiview_data[field]:
                     data["code"] = 0
                     data["msg"] = f"{field}字段存在缺失数据！"
@@ -392,10 +472,14 @@ def get_mass_function_result(request):
             syndrome_class = result["syndrome_class"]
 
             syndrome_match = {
-                1: "阴阳两虚证",
-                2: "阴虚阳亢证",
-                3: "痰湿壅盛证",
-                4: "肝火亢盛证"
+                1: "徐脉",
+                2: "数脉",
+                3: "滑脉",
+                4: "洪脉",
+                5: "细脉",
+                6: "弦脉",
+                7: "虚脉",
+                8: "实脉",
             }
 
             # 查询 syndrome_prediction_result_table 表，获取相应的预测结果
@@ -405,15 +489,17 @@ def get_mass_function_result(request):
             # 如果记录不存在，则需要新增一条记录
             if not result1:
                 syndrome_class_new, distribution_results = syndrome_distribution(syndrome_class)
-                if syndrome_class == 0:
-                    update_syndrome_class(case_id, syndrome_class_new)
+                # if syndrome_class == 0:
+                update_syndrome_class(case_id, syndrome_class_new)
                 insert_syndrome_prediction_result(db, case_id, syndrome_class_new, distribution_results,
                                                   model_id_result)
                 data["code"] = 1
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class_new
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class_new)
+                print("1", syndrome_class_new)
                 data["syndromeDistribution"] = distribution_results
+                # print("syndrome_class:"+syndrome_class+", syndrome_class_new:"+syndrome_class_new)
                 return HttpResponse(json.dumps(data))
             # 如果记录存在但相应字段为空，则需要重新计算预测结果并将其存入数据库
             elif result1[model_id_result] is None:
@@ -425,7 +511,9 @@ def get_mass_function_result(request):
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class_new
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class_new)
+                print("2", syndrome_class_new)
                 data["syndromeDistribution"] = distribution_results
+                # print("syndrome_class:" + syndrome_class + ", syndrome_class_new:" + syndrome_class_new)
                 return HttpResponse(json.dumps(data))
             # 如果记录存在且相应字段不为空，则直接从数据库中取出相应的预测结果
             else:
@@ -434,7 +522,9 @@ def get_mass_function_result(request):
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class)
+                print("3",syndrome_class)
                 data["syndromeDistribution"] = distribution_results
+                print("syndrome_class:" + syndrome_class)
                 return HttpResponse(json.dumps(data))
     except Exception as e:
         print("执行查询时出错：", e)

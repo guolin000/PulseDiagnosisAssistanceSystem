@@ -51,6 +51,10 @@ def case_data_statistics_in_the_current_system():
             # print(result_syndrome_class)
             kv_result = {k: v for k, v in result_syndrome_class}
             # print(kv_result)  # {0: 10, 4: 1121, 3: 1072, 2: 1209, 1: 1193}
+            value_of_8 = kv_result.get(8, 0)
+            value_of_7 = kv_result.get(7, 0)
+            value_of_6 = kv_result.get(6, 0)
+            value_of_5 = kv_result.get(5, 0)
             value_of_4 = kv_result.get(4, 0)
             value_of_1 = kv_result.get(1, 0)
             value_of_2 = kv_result.get(2, 0)
@@ -62,6 +66,10 @@ def case_data_statistics_in_the_current_system():
                 'B': value_of_2,
                 'C': value_of_3,
                 'D': value_of_4,
+                'E': value_of_5,
+                'F': value_of_6,
+                'G': value_of_7,
+                'H': value_of_8,
                 'UNKNOWN': value_of_0
             }
             return json.dumps(system_case_data_statistics)  # 将字典对象转换为JSON格式
@@ -97,6 +105,10 @@ def statistical_case_data_by_user_id(request):
             result_syndrome_class = cursor.fetchall()
             # result_syndrome_class = ((4, 1121), (1, 1195), (2, 1209), (3, 1072), (0, 1))
             kv_result = {k: v for k, v in result_syndrome_class}
+            value_of_8 = kv_result.get(8, 0)
+            value_of_7 = kv_result.get(7, 0)
+            value_of_6 = kv_result.get(6, 0)
+            value_of_5 = kv_result.get(5, 0)
             value_of_4 = kv_result.get(4, 0)
             value_of_1 = kv_result.get(1, 0)
             value_of_2 = kv_result.get(2, 0)
@@ -108,6 +120,10 @@ def statistical_case_data_by_user_id(request):
                 'user_B': value_of_2,
                 'user_C': value_of_3,
                 'user_D': value_of_4,
+                'user_E': value_of_5,
+                'user_F': value_of_6,
+                'user_G': value_of_7,
+                'user_H': value_of_8,
                 'user_UNKNOWN': value_of_0
             }
             return json.dumps(system_case_data_statistics)  # 将字典对象转换为JSON格式

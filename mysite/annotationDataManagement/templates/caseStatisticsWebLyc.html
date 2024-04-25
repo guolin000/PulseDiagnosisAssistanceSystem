@@ -24,7 +24,7 @@
         .graph_box {
             /*background-image: linear-gradient(to bottom, #151b36, #4c5dbe);*/
             background-color: #151b36;
-            height: 98%;
+            height: 105%;
             width: 100%;
             box-sizing: border-box;
             padding: 20px;
@@ -191,16 +191,24 @@
             // 这些数据将被绑定到组件的模板中，并能够实现数据的响应式更新。
             return {
                 TOTAL: "1",                 // 系统总量
-                A: "",                      // 阴阳两虚证
-                B: "",                      // 阴虚阳亢证
-                C: "",                      // 痰湿壅盛证
-                D: "",                      // 肝火亢盛证
+                A: "",                      // 徐脉
+                B: "",                      // 数脉
+                C: "",                      // 滑脉
+                D: "",                      // 洪脉
+                E: "",                      // 细脉
+                F: "",                      // 弦脉
+                G: "",                      // 虚脉
+                H: "",                      // 实脉
                 UNKNOWN: "",                // 未知疾病的数量
                 user_TOTAL: "1",            // 用户录入的总量
-                user_A: "",                 // 用户录入的阴阳两虚证数量
+                user_A: "",                 // 用户录入的徐脉数量
                 user_B: "",                 // 用户录入的阴虚阳亢证数量
                 user_C: "",                 // 用户录入的痰湿壅盛证数量
                 user_D: "",                 // 用户录入的肝火亢盛证数量
+                user_E: "",                 // 用户录入的肝火亢盛证数量
+                user_F: "",                 // 用户录入的肝火亢盛证数量
+                user_G: "",                 // 用户录入的肝火亢盛证数量
+                user_H: "",                 // 用户录入的肝火亢盛证数量
                 user_UNKNOWN: "",           // 用户录入的未知疾病数量
             }
         },
@@ -247,10 +255,14 @@
                     series: [
                         {
                             data: [
-                                {value: res.A, name: '滑脉'},
-                                {value: res.B, name: '弦脉'},
-                                {value: res.C, name: '洪脉'},
-                                {value: res.D, name: '细脉'},
+                                {value: res.A, name: '徐脉'},
+                                {value: res.B, name: '数脉'},
+                                {value: res.C, name: '滑脉'},
+                                {value: res.D, name: '洪脉'},
+                                {value: res.E, name: '细脉'},
+                                {value: res.F, name: '弦脉'},
+                                {value: res.G, name: '虚脉'},
+                                {value: res.H, name: '实脉'},
                                 {value: res.UNKNOWN, name: '尚未诊断'}
                             ],
                             name: '系统总体',
@@ -317,11 +329,15 @@
                     series: [
                         {
                             data: [
-                                {value: res.A, name: '滑脉'},
-                                {value: res.B, name: '弦脉'},
-                                {value: res.C, name: '洪脉'},
-                                {value: res.D, name: '细脉'},
-                                {value: res.user_UNKNOWN, name: '尚未诊断'}
+                                {value: res.A, name: '徐脉'},
+                                {value: res.B, name: '数脉'},
+                                {value: res.C, name: '滑脉'},
+                                {value: res.D, name: '洪脉'},
+                                {value: res.E, name: '细脉'},
+                                {value: res.F, name: '弦脉'},
+                                {value: res.G, name: '虚脉'},
+                                {value: res.H, name: '实脉'},
+                                {value: res.UNKNOWN, name: '尚未诊断'}
                             ],
                             name: '用户录入',
                             type: 'pie',

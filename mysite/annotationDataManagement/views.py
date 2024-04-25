@@ -110,21 +110,21 @@ def get_medical_record_list(request):
             return HttpResponse('')
         for data in search_results:
             if data['syndrome_class'] == 1:
-                data['syndrome_class'] = "滑脉"
-            elif data['syndrome_class'] == 2:
-                data['syndrome_class'] = "细脉"
-            elif data['syndrome_class'] == 3:
-                data['syndrome_class'] = "实脉"
-            elif data['syndrome_class'] == 4:
                 data['syndrome_class'] = "徐脉"
-            elif data['syndrome_class'] == 5:
+            elif data['syndrome_class'] == 2:
                 data['syndrome_class'] = "数脉"
-            elif data['syndrome_class'] == 6:
+            elif data['syndrome_class'] == 3:
+                data['syndrome_class'] = "滑脉"
+            elif data['syndrome_class'] == 4:
                 data['syndrome_class'] = "洪脉"
-            elif data['syndrome_class'] == 7:
+            elif data['syndrome_class'] == 5:
+                data['syndrome_class'] = "细脉"
+            elif data['syndrome_class'] == 6:
                 data['syndrome_class'] = "弦脉"
-            elif data['syndrome_class'] == 8:
+            elif data['syndrome_class'] == 7:
                 data['syndrome_class'] = "虚脉"
+            elif data['syndrome_class'] == 8:
+                data['syndrome_class'] = "实脉"
             elif data['syndrome_class'] == 0:
                 data['syndrome_class'] = "尚未诊断"
             else:
@@ -278,20 +278,34 @@ def modify_case(request):
                 "name": clinical_data['name'],
                 "age": safe_int_cast(clinical_data['age']),
                 "gender": int(clinical_data['gender']),
-                # tongue
-                "t1": safe_int_cast(clinical_data['tongue'][0]),
-                "t2": safe_int_cast(clinical_data['tongue'][1]),
-                "t3": safe_int_cast(clinical_data['tongue'][2]),
-                "t4": safe_int_cast(clinical_data['tongue'][3]),
-                "t5": safe_int_cast(clinical_data['tongue'][4]),
-                "t6": safe_int_cast(clinical_data['tongue'][5]),
-                "t7": safe_int_cast(clinical_data['tongue'][6]),
-                "t8": safe_int_cast(clinical_data['tongue'][7]),
-                # history
-                "h1": safe_int_cast(clinical_data['history'][0]),
-                "h2": safe_int_cast(clinical_data['history'][1]),
-                "h3": safe_int_cast(clinical_data['history'][2]),
-                "h4": safe_int_cast(clinical_data['history'][3]),
+                # pulse
+                "p1": safe_int_cast(clinical_data['pulse'][0]),
+                "p2": safe_int_cast(clinical_data['pulse'][1]),
+                "p3": safe_int_cast(clinical_data['pulse'][2]),
+                "p4": safe_int_cast(clinical_data['pulse'][3]),
+                "p5": safe_int_cast(clinical_data['pulse'][4]),
+                "p6": safe_int_cast(clinical_data['pulse'][5]),
+                "p7": safe_int_cast(clinical_data['pulse'][6]),
+                "p8": safe_int_cast(clinical_data['pulse'][7]),
+                "p9": safe_int_cast(clinical_data['pulse'][8]),
+                "p10": safe_int_cast(clinical_data['pulse'][9]),
+                "p11": safe_int_cast(clinical_data['pulse'][10]),
+                "p12": safe_int_cast(clinical_data['pulse'][11]),
+                "p13": safe_int_cast(clinical_data['pulse'][12]),
+                "p14": safe_int_cast(clinical_data['pulse'][13]),
+                "p15": safe_int_cast(clinical_data['pulse'][14]),
+                "p16": safe_int_cast(clinical_data['pulse'][15]),
+                "p17": safe_int_cast(clinical_data['pulse'][16]),
+                "p18": safe_int_cast(clinical_data['pulse'][17]),
+                "p19": safe_int_cast(clinical_data['pulse'][18]),
+                "p20": safe_int_cast(clinical_data['pulse'][19]),
+                "p21": safe_int_cast(clinical_data['pulse'][20]),
+                "impression": safe_int_cast(clinical_data['pulse'][21]),
+                # # history
+                # "h1": safe_int_cast(clinical_data['history'][0]),
+                # "h2": safe_int_cast(clinical_data['history'][1]),
+                # "h3": safe_int_cast(clinical_data['history'][2]),
+                # "h4": safe_int_cast(clinical_data['history'][3]),
                 # symptoms
                 "s1": safe_int_cast(clinical_data['symptoms'][0]),
                 "s2": safe_int_cast(clinical_data['symptoms'][1]),

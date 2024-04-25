@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 class ner(models.Model):
     # name = models.CharField('模型', max_length=100)
     class Meta:
-        verbose_name = "中医证型诊断"
+        verbose_name = "中医脉诊预测"
         # 单数形式显示的字段
         verbose_name_plural = verbose_name
 
