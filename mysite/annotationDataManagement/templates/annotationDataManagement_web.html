@@ -802,7 +802,7 @@
             <!--<el-form :rules="rules" ref="form" :model="formData" label-width="100px" style="display: flex; flex: 1;">-->
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左脉位" prop="t1" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t1" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p1" style="display: flex;" size="mini">
                         <el-radio-button label="1">浮</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">沉</el-radio-button>
@@ -812,7 +812,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左至数" prop="t2" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t2" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p2" style="display: flex;" size="mini">
                         <el-radio-button label="1">迟</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">数</el-radio-button>
@@ -822,7 +822,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左粗细" prop="t3" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t3" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p3" style="display: flex;" size="mini">
                         <el-radio-button label="1">细</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">宽</el-radio-button>
@@ -832,7 +832,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左长短" prop="t4" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t4" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p4" style="display: flex;" size="mini">
                         <el-radio-button label="1">短</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">长</el-radio-button>
@@ -842,7 +842,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左硬度" prop="t5" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t5" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p5" style="display: flex;" size="mini">
                         <el-radio-button label="1">软</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">硬</el-radio-button>
@@ -852,7 +852,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左流利度" prop="t6" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t6" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p6" style="display: flex;" size="mini">
                         <el-radio-button label="1">滑</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">涩</el-radio-button>
@@ -862,7 +862,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左强弱" prop="t7" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t7" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p7" style="display: flex;" size="mini">
                          <el-radio-button label="1">有力</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">无力</el-radio-button>
@@ -872,7 +872,7 @@
 
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左节律一致" prop="t8" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t8" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p8" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -880,7 +880,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="105px" style="display: flex; flex: 1;">
                 <el-form-item label="左特殊脉形弦脉" prop="t9" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t9" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p9" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -888,7 +888,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="左紧脉" prop="t10" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t10" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p10" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -896,7 +896,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="双手均等" prop="t11" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t11" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p11" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -904,7 +904,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右脉位" prop="t12" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t12" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p12" style="display: flex;" size="mini">
                         <el-radio-button label="1">浮</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">沉</el-radio-button>
@@ -913,7 +913,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右至数" prop="t13" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t13" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p13" style="display: flex;" size="mini">
                         <el-radio-button label="1">迟</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">数</el-radio-button>
@@ -922,7 +922,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右粗细" prop="t14" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t14" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p14" style="display: flex;" size="mini">
                         <el-radio-button label="1">细</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">宽</el-radio-button>
@@ -931,7 +931,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右长短" prop="t15" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t15" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p15" style="display: flex;" size="mini">
                          <el-radio-button label="1">短</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">长</el-radio-button>
@@ -940,7 +940,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右硬度" prop="t16" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t16" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p16" style="display: flex;" size="mini">
                         <el-radio-button label="1">软</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">硬</el-radio-button>
@@ -949,7 +949,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右流利度" prop="t17" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t17" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p17" style="display: flex;" size="mini">
                         <el-radio-button label="1">滑</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">涩</el-radio-button>
@@ -958,7 +958,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右强弱" prop="t18" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t18" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p18" style="display: flex;" size="mini">
                          <el-radio-button label="1">有力</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
                         <el-radio-button label="3">无力</el-radio-button>
@@ -967,7 +967,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右节律一致" prop="t19" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t19" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p19" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -975,7 +975,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="105px" style="display: flex; flex: 1;">
                 <el-form-item label="右特殊脉形弦脉" prop="t20" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t20" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p20" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>
@@ -983,7 +983,7 @@
             </el-form>
             <el-form :model="editFormData" label-width="100px" style="display: flex; flex: 1;">
                 <el-form-item label="右紧脉" prop="t21" style="display: flex; align-items: center; flex: 1;">
-                    <el-radio-group v-model="editFormData.t21" style="display: flex;" size="mini">
+                    <el-radio-group v-model="editFormData.p21" style="display: flex;" size="mini">
                          <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
                     </el-radio-group>

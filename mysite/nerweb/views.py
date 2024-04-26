@@ -457,7 +457,12 @@ def get_mass_function_result(request):
             # 确保所有视图数据都存在
             multiview_data_str = result["clinical_diagnosis_and_treatment_information"]
             multiview_data = json.loads(multiview_data_str)
-            for field in ["pulse", "symptoms", "examination"]:
+            # for field in ["pulse", "symptoms", "examination"]:
+            #     if "" in multiview_data[field]:
+            #         data["code"] = 0
+            #         data["msg"] = f"{field}字段存在缺失数据！"
+            #         return HttpResponse(json.dumps(data))
+            for field in ["pulse"]:
                 if "" in multiview_data[field]:
                     data["code"] = 0
                     data["msg"] = f"{field}字段存在缺失数据！"
@@ -497,7 +502,7 @@ def get_mass_function_result(request):
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class_new
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class_new)
-                print("1", syndrome_class_new)
+                print(distribution_results)
                 data["syndromeDistribution"] = distribution_results
                 # print("syndrome_class:"+syndrome_class+", syndrome_class_new:"+syndrome_class_new)
                 return HttpResponse(json.dumps(data))
@@ -511,8 +516,8 @@ def get_mass_function_result(request):
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class_new
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class_new)
-                print("2", syndrome_class_new)
                 data["syndromeDistribution"] = distribution_results
+                print(distribution_results)
                 # print("syndrome_class:" + syndrome_class + ", syndrome_class_new:" + syndrome_class_new)
                 return HttpResponse(json.dumps(data))
             # 如果记录存在且相应字段不为空，则直接从数据库中取出相应的预测结果
@@ -522,9 +527,8 @@ def get_mass_function_result(request):
                 data["msg"] = "病例ID证型预测成功！"
                 data["syndromeDiagnosisResults"] = syndrome_class
                 data["syndromeDiagnosisResultsCnName"] = syndrome_match.get(syndrome_class)
-                print("3",syndrome_class)
                 data["syndromeDistribution"] = distribution_results
-                print("syndrome_class:" + syndrome_class)
+                print(distribution_results)
                 return HttpResponse(json.dumps(data))
     except Exception as e:
         print("执行查询时出错：", e)
