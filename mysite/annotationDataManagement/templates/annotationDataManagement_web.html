@@ -160,13 +160,13 @@
         <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
                 <!--margin-right: 30px; 是 CSS 样式中的一个属性，它会给元素的右侧添加 30 个像素的外边距（margin）-->
-                <el-form-item label="姓名" style="margin-right: 20px;">
+                <el-form-item label="姓名" :rules="rules.name" prop="name" style="margin-right: 20px;">
                     <el-input v-model="formData.name"></el-input>
                 </el-form-item>
-                <el-form-item label="年龄" style="margin-right: 20px;">
+                <el-form-item label="年龄" :rules="rules.age" prop="age" style="margin-right: 20px;">
                     <el-input v-model.number="formData.age" type="number"></el-input>
                 </el-form-item>
-                <el-form-item label="性别" prop="gender"
+                <el-form-item label="性别" :rules="rules.gender" prop="gender"
                               style="display: flex; align-items: center; margin-right: 20px;">
                     <el-radio-group v-model="formData.gender" style="display: flex; flex: 1;" size="mini">
                         <el-radio-button label="1">男</el-radio-button>
@@ -183,8 +183,8 @@
             </el-col>
         </el-row>
         <div style="display: flex; flex-wrap: wrap; flex-direction: column;">
-            <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左脉位" prop="p1" style="display: flex; align-items: center; flex: 1;">
+            <el-form :model="formData"  prop="p1" label-width="100px" style="display: flex; flex: 1;">
+                <el-form-item label="左脉位" :rules="rules.p1" prop="p1" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p1" style="display: flex;" size="mini">
                         <el-radio-button label="1">浮</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -193,7 +193,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左至数" prop="p2" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左至数" :rules="rules.p2" prop="p2" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p2" style="display: flex;" size="mini">
                         <el-radio-button label="1">迟</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -202,7 +202,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左粗细" prop="p3" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左粗细" :rules="rules.p3" prop="p3" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p3" style="display: flex;" size="mini">
                         <el-radio-button label="1">细</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -211,7 +211,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左长短" prop="p4" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左长短" :rules="rules.p4" prop="p4" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p4" style="display: flex;" size="mini">
                         <el-radio-button label="1">短</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -220,7 +220,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左硬度" prop="p5" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左硬度" :rules="rules.p5" prop="p5" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p5" style="display: flex;" size="mini">
                         <el-radio-button label="1">软</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -229,7 +229,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左流利度" prop="p6" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左流利度"  :rules="rules.p6" prop="p6" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p6" style="display: flex;" size="mini">
                         <el-radio-button label="1">滑</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -238,7 +238,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左强弱" prop="p7" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左强弱" :rules="rules.p7" prop="p7" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p7" style="display: flex;" size="mini">
                         <el-radio-button label="1">有力</el-radio-button>
                         <el-radio-button label="2">中</el-radio-button>
@@ -247,7 +247,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="100px" style="display: flex; flex: 1;">
-                <el-form-item label="左节律一致" prop="p8" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左节律一致" :rules="rules.p8" prop="p8" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p8" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
@@ -255,7 +255,7 @@
                 </el-form-item>
             </el-form>
             <el-form :model="formData" label-width="105px" style="display: flex; flex: 1;">
-                <el-form-item label="左特殊脉形弦脉" prop="p9" style="display: flex; align-items: center; flex: 1;">
+                <el-form-item label="左特殊脉形弦脉" :rules="rules.p9" prop="p9" style="display: flex; align-items: center; flex: 1;">
                     <el-radio-group v-model="formData.p9" style="display: flex;" size="mini">
                         <el-radio-button label="1">是</el-radio-button>
                         <el-radio-button label="2">否</el-radio-button>
@@ -1473,7 +1473,30 @@
                     e10: '',
                 },
                 rules: {    // 表单项的验证规则
+                    name: [requiredRule],
+                    age: [requiredRule],
                     gender: [requiredRule],
+                    p1: [requiredRule],
+                    p2: [requiredRule],
+                    p3: [requiredRule],
+                    p4: [requiredRule],
+                    p5: [requiredRule],
+                    p6: [requiredRule],
+                    p7: [requiredRule],
+                    p8: [requiredRule],
+                    p9: [requiredRule],
+                    p10: [requiredRule],
+                    p11: [requiredRule],
+                    p12: [requiredRule],
+                    p13: [requiredRule],
+                    p14: [requiredRule],
+                    p15: [requiredRule],
+                    p16: [requiredRule],
+                    p17: [requiredRule],
+                    p18: [requiredRule],
+                    p19: [requiredRule],
+                    p20: [requiredRule],
+                    p21: [requiredRule],
 
                     // //
                     // h1: [requiredRule],
@@ -1543,11 +1566,6 @@
                     p20:'',
                     p21:'',
                     impression:'',
-                    // // history = []
-                    // h1: '',
-                    // h2: '',
-                    // h3: '',
-                    // h4: '',
                     // symptoms = []
                     s1: '',
                     s2: '',
@@ -1668,45 +1686,19 @@
                     //             const month = ("0" + (currentDate.getMonth() + 1)).slice(-2);
                     //             const day = ("0" + currentDate.getDate()).slice(-2);
                     //             const formattedDate = year + "-" + month + "-" + day;
-                    //             // // 存舌象列表
-                    //             // let tongue = [];
-                    //             // for (let i = 1; i <= 8; i++) {
-                    //             //     const value = this.formData[`t${i}`].toString();
-                    //             //     tongue.push(value);
-                    //             // }
-                    //             // console.log(tongue);
-                    //             // // 存
-                    //             // let history = [];
-                    //             // for (let i = 1; i <= 4; i++) {
-                    //             //     const value = this.formData[`h${i}`].toString();
-                    //             //     history.push(value);
-                    //             // }
-                    //             // console.log(history);
-                    //             // // 存
-                    //             // let symptoms = [];
-                    //             // for (let i = 1; i <= 24; i++) {
-                    //             //     const value = this.formData[`s${i}`].toString();
-                    //             //     symptoms.push(value);
-                    //             // }
-                    //             // console.log(symptoms);
-                    //             // // 存
-                    //             // let examination = [];
-                    //             // for (let i = 1; i <= 24; i++) {
-                    //             //     const value = this.formData[`e${i}`].toString();
-                    //             //     examination.push(value);
-                    //             // }
-                    //             // console.log(examination);
+                    //
                     //             let formData = this.formData;
                     //             const clinical_diagnosis_and_treatment_information = {
                     //                 "name": formData.name,
                     //                 "age": formData.age,
                     //                 "gender": formData.gender,
-                    //                 "tongue": [
-                    //                     String(formData.t1), String(formData.t2), String(formData.t3), String(formData.t4),
-                    //                     String(formData.t5), String(formData.t6), String(formData.t7), String(formData.t8)
-                    //                 ],
-                    //                 "history": [
-                    //                     String(formData.h1), String(formData.h2), String(formData.h3), String(formData.h4)
+                    //                 "pulse": [
+                    //                     String(formData.p1), String(formData.p2), String(formData.p3), String(formData.p4),
+                    //                     String(formData.p5), String(formData.p6), String(formData.p7), String(formData.p8),
+                    //                     String(formData.p9), String(formData.p10), String(formData.p11), String(formData.p12),
+                    //                     String(formData.p13), String(formData.p14), String(formData.p15), String(formData.p16),
+                    //                     String(formData.p17), String(formData.p18), String(formData.p19), String(formData.p20),
+                    //                     String(formData.p21), String(formData.impression)
                     //                 ],
                     //                 "symptoms": [
                     //                     String(formData.s1), String(formData.s2), String(formData.s3), String(formData.s4),
@@ -1740,18 +1732,28 @@
                     //                             name: '',
                     //                             age: '',
                     //                             gender: '',
-                    //                             t1: '',
-                    //                             t2: '',
-                    //                             t3: '',
-                    //                             t4: '',
-                    //                             t5: '',
-                    //                             t6: '',
-                    //                             t7: '',
-                    //                             t8: '',
-                    //                             h1: '',
-                    //                             h2: '',
-                    //                             h3: '',
-                    //                             h4: '',
+                    //                             p1:'',
+                    //                             p2:'',
+                    //                             p3:'',
+                    //                             p4:'',
+                    //                             p5:'',
+                    //                             p6:'',
+                    //                             p7:'',
+                    //                             p8:'',
+                    //                             p9:'',
+                    //                             p10:'',
+                    //                             p11:'',
+                    //                             p12:'',
+                    //                             p13:'',
+                    //                             p14:'',
+                    //                             p15:'',
+                    //                             p16:'',
+                    //                             p17:'',
+                    //                             p18:'',
+                    //                             p19:'',
+                    //                             p20:'',
+                    //                             p21:'',
+                    //                             impression:'',
                     //                             s1: '',
                     //                             s2: '',
                     //                             s3: '',
@@ -1788,13 +1790,14 @@
                     //                             e10: '',
                     //                         };
                     //                         that.dialogAddVisible = false
+                    //                         that.get_medical_record_list()
                     //                     }
                     //                 });
                     //             }
                     //         } else {
-                    //             // 验证失败，提示用户错误信息
-                    //             this.formData.nameError = this.$refs.form.errors.find(e => e.field === 'name').message
-                    //             this.formData.ageError = this.$refs.form.errors.find(e => e.field === 'age').message
+                    //             // 验证失败，显示错误信息
+                    //             console.error("表单验证失败，无法添加病例。");
+                    //             this.$message.error("表单验证失败，请检查数据是否填写完整和正确。");
                     //         }
                     //     })
                     // 获取时间
@@ -1803,34 +1806,7 @@
                     const month = ("0" + (currentDate.getMonth() + 1)).slice(-2);
                     const day = ("0" + currentDate.getDate()).slice(-2);
                     const formattedDate = year + "-" + month + "-" + day;
-                    // // 存舌象列表
-                    // let tongue = [];
-                    // for (let i = 1; i <= 8; i++) {
-                    //     const value = this.formData[`t${i}`].toString();
-                    //     tongue.push(value);
-                    // }
-                    // console.log(tongue);
-                    // // 存
-                    // let history = [];
-                    // for (let i = 1; i <= 4; i++) {
-                    //     const value = this.formData[`h${i}`].toString();
-                    //     history.push(value);
-                    // }
-                    // console.log(history);
-                    // // 存
-                    // let symptoms = [];
-                    // for (let i = 1; i <= 24; i++) {
-                    //     const value = this.formData[`s${i}`].toString();
-                    //     symptoms.push(value);
-                    // }
-                    // console.log(symptoms);
-                    // // 存
-                    // let examination = [];
-                    // for (let i = 1; i <= 24; i++) {
-                    //     const value = this.formData[`e${i}`].toString();
-                    //     examination.push(value);
-                    // }
-                    // console.log(examination);
+
                     let formData = this.formData;
                     const clinical_diagnosis_and_treatment_information = {
                         "name": formData.name,
